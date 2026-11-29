@@ -364,10 +364,10 @@ document.getElementById('changePasswordForm')
             const mfaVerified = await ensureMFA();
             if (!mfaVerified) return;
 
-            const { error } = await supabase.auth.updateUser({
-                current_password: currentPassword,
-                password: newPassword
-            });
+     const { error } = await supabase.auth.updateUser({
+    currentPassword: currentPassword,
+    password: newPassword
+});
 
             if (error) throw error;
 
