@@ -181,7 +181,7 @@ window.amdsSendServiceOrderEmail = async () => {
     ].join('\n\n');
 
     const { error } = await supabase.functions.invoke(
-        'send-store-order-notification',
+        'send-service-order-notification',
         {
             body: {
                 trackingNumber,
