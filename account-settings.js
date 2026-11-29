@@ -10,6 +10,32 @@ function showNotice(message, type = 'info') {
 }
 
 const user = await requireUser();
+async function ensureMFA() {
+    const { data, error } =
+        await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+
+    if (error) throw error;
+
+    if (data.currentLevel === 'aal2') return true;
+
+    const { data: factorsData, error: factorsError } =
+        await supabase.auth.mfa.listFactors();
+
+    if (factorsError) throw factorsError;
+
+    const factor = (factorsData?.totp || [])
+        .find(item => item.status === 'verified');
+
+    if (factor) {
+        location.replace(
+            `mfa-verify.html?factorId=${encodeURIComponent(factor.id)}`
+        );
+    } else {
+        location.replace('mfa-setup.html');
+    }
+
+    return false;
+}
 let currentProfile = null;
 // ========================================
 // PROFILE PHOTO UPLOAD SYSTEM
@@ -81,9 +107,7 @@ function showProfilePhoto(url) {
 }
 
 // Load existing profile photo
-if (user && currentProfile) {
-    showProfilePhoto(currentProfile.avatar_url);
-}
+
 
 // Open file picker
 uploadProfilePhoto.addEventListener('click', () => {
@@ -262,6 +286,7 @@ removeProfilePhoto.addEventListener('click', async () => {
 if (user) {
     try {
         currentProfile = await getProfile(user.id);
+        showProfilePhoto(currentProfile.avatar_url);
         document.getElementById('profileFullName').value =
     currentProfile.full_name || '';
 
@@ -323,19 +348,15 @@ document.getElementById('changePasswordForm')
         button.textContent = 'Updating...';
 
         try {
-            const { error: signInError } =
-                await supabase.auth.signInWithPassword({
-                    email: user.email,
-                    password: currentPassword
-                });
+   const mfaVerified = await ensureMFA();
+if (!mfaVerified) return;
 
-            if (signInError) throw signInError;
+const { error } = await supabase.auth.updateUser({
+    current_password: currentPassword,
+    password: newPassword
+});
 
-            const { error } = await supabase.auth.updateUser({
-                password: newPassword
-            });
-
-            if (error) throw error;
+if (error) throw error;
 
             document.getElementById('changePasswordForm').reset();
 
