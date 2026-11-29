@@ -428,7 +428,7 @@ function closeCheckout() {
    PREMIUM GLASS BLUE ORDER SUCCESS POPUP
 ========================================= */
 
-function showStoreOrderSuccess(trackingNumber, whatsappUrl) {
+function showStoreOrderSuccess(trackingNumber, whatsappUrl, orderDetails) {
 
     const oldPopup = document.getElementById(
         "amStoreSuccessPopup"
@@ -644,12 +644,31 @@ function showStoreOrderSuccess(trackingNumber, whatsappUrl) {
         overlay.classList.add("show");
     });
 
+ 
     overlay.querySelector("#amSuccessContinue").addEventListener(
-        "click",
-        () => {
+    "click",
+    () => {
+        const whatsappTab = window.open(whatsappUrl, "_blank");
+
+        supabase.functions.invoke(
+            "send-store-order-notification",
+            {
+                body: {
+                    trackingNumber,
+                    ...orderDetails
+                }
+            }
+        ).then(({ error }) => {
+            if (error) console.error("Order email error:", error);
+        }).catch(error => {
+            console.error("Order email error:", error);
+        });
+
+        if (!whatsappTab) {
             window.location.href = whatsappUrl;
         }
-    );
+    }
+);
 
     overlay.querySelector("#amSuccessClose").addEventListener(
         "click",
@@ -758,9 +777,18 @@ async function submitWhatsAppOrder(event) {
         cart = [];
         saveCart();
         renderCart();
-       showStoreOrderSuccess(
+     showStoreOrderSuccess(
     savedOrder.tracking_number,
-    url
+    url,
+    {
+        customerName: name,
+        customerEmail: user.email || null,
+        customerPhone: phone,
+        deliveryAddress: address,
+        customerNote: note || null,
+        items: items,
+        totalAmount: total
+    }
 );
     } catch (error) {
         console.error('Store order save failed:', error);
