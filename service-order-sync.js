@@ -145,3 +145,39 @@ window.amdsUpdatePayment = async ({ orderID } = {}) => {
 
   show(`Payment updated. Tracking number: ${tracking}`, 'success');
 };
+
+
+
+window.amdsSendServiceOrderEmail = async () => {
+    const trackingNumber = localStorage.getItem(
+        'amds-service-tracking-number'
+    );
+
+    if (!trackingNumber) {
+        throw new Error('Service order tracking number not found.');
+    }
+
+    const value = key => localStorage.getItem(key) || '';
+
+    const { error } = await supabase.functions.invoke(
+        'send-store-order-notification',
+        {
+            body: {
+                trackingNumber,
+                customerName: value('customerName'),
+                customerEmail: value('customerEmail'),
+                customerPhone: value('customerWhatsApp'),
+                deliveryAddress: value('customerCountry'),
+                customerNote: value('projectDescription'),
+                items: [{
+                    name: value('serviceName') + ' - ' + value('selectedPackage'),
+                    quantity: 1,
+                    price: Number(value('selectedPrice')) || 0
+                }],
+                totalAmount: Number(value('selectedPrice')) || 0
+            }
+        }
+    );
+
+    if (error) throw error;
+};
