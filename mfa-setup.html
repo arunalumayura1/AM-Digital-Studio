@@ -1,0 +1,134 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1677ff">
+  <title>Secure Your Account | AM Digital Studio</title>
+  <link rel="stylesheet" href="account.css">
+  <script type="module" src="mfa-setup.js"></script>
+  <script src="account-theme.js" defer></script>
+  <link rel="icon" type="image/png" href="wdf.png">
+
+  <style>
+    .mfa-intro { text-align: center; }
+    .mfa-qr-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 22px 0;
+    }
+    .mfa-qr {
+      width: 220px;
+      max-width: 100%;
+      padding: 12px;
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+    }
+    .mfa-secret {
+      display: block;
+      padding: 12px;
+      margin: 12px 0 20px;
+      overflow-wrap: anywhere;
+      background: rgba(128,128,128,.10);
+      border-radius: 10px;
+      font-size: 13px;
+      user-select: all;
+    }
+    .mfa-code {
+      width: 100%;
+      box-sizing: border-box;
+      text-align: center;
+      letter-spacing: 8px;
+      font-size: 23px;
+      font-weight: 700;
+    }
+    .mfa-help {
+      font-size: 13px;
+      line-height: 1.6;
+      opacity: .8;
+    }
+    .mfa-loading { text-align: center; padding: 20px 0; }
+  </style>
+</head>
+
+<body>
+
+<header class="am-header">
+  <a class="brand" href="index.html">AM <span>Digital Studio</span></a>
+  <nav class="am-nav">
+    <a href="index.html">Home</a>
+  </nav>
+</header>
+
+<main class="auth-wrap">
+  <section class="auth-card">
+
+    <div class="mfa-intro">
+      <span class="eyebrow">ACCOUNT SECURITY</span>
+      <h1>Secure your account</h1>
+      <p class="muted">
+        Set up two-factor authentication to add an extra layer of protection.
+      </p>
+    </div>
+
+    <div id="mfaNotice" class="notice" hidden></div>
+
+    <div id="mfaLoading" class="mfa-loading">
+      Preparing your secure setup...
+    </div>
+
+    <div id="mfaContent" hidden>
+
+      <h3>Step 1 – Scan the QR code</h3>
+      <p class="mfa-help">
+        Open Google Authenticator, Microsoft Authenticator or another
+        authenticator app. Scan this QR code to connect your account.
+      </p>
+
+      <div class="mfa-qr-wrap">
+        <img id="mfaQrCode" class="mfa-qr" alt="Authenticator setup QR code">
+      </div>
+
+      <p class="mfa-help">
+        Can't scan the QR code? Enter this setup key manually in your
+        authenticator app.
+      </p>
+
+      <code id="mfaSecret" class="mfa-secret"></code>
+
+      <div class="field">
+        <label for="mfaCode">Step 2 – Enter your 6-digit code</label>
+        <input
+          id="mfaCode"
+          class="mfa-code"
+          type="text"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          maxlength="6"
+          pattern="[0-9]{6}"
+          placeholder="000000"
+          required
+        >
+      </div>
+
+      <button class="btn full" id="verifyMfaButton" type="button">
+        Verify & Enable 2FA
+      </button>
+
+      <p class="mfa-help" style="margin-top:16px;">
+        Keep your authenticator app available whenever you sign in.
+      </p>
+
+    </div>
+
+  </section>
+</main>
+
+<footer class="footer-note">
+  © 2026 AM Digital Studio · Sri Lanka
+</footer>
+
+</body>
+</html>
