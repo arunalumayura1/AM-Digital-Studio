@@ -10,6 +10,7 @@ function showNotice(message, type = 'info') {
 }
 
 const user = await requireUser();
+
 async function ensureMFA() {
     const { data, error } =
         await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
@@ -36,7 +37,9 @@ async function ensureMFA() {
 
     return false;
 }
+
 let currentProfile = null;
+
 // ========================================
 // PROFILE PHOTO UPLOAD SYSTEM
 // ========================================
@@ -108,7 +111,6 @@ function showProfilePhoto(url) {
 
 // Load existing profile photo
 
-
 // Open file picker
 uploadProfilePhoto.addEventListener('click', () => {
     if (!user) return;
@@ -164,6 +166,9 @@ uploadProfilePhoto.addEventListener('click', async () => {
     button.textContent = 'Uploading...';
 
     try {
+        const mfaVerified = await ensureMFA();
+        if (!mfaVerified) return;
+
         const extension = selectedPhoto.type === 'image/png'
             ? 'png'
             : selectedPhoto.type === 'image/webp'
@@ -247,6 +252,9 @@ removeProfilePhoto.addEventListener('click', async () => {
     button.textContent = 'Removing...';
 
     try {
+        const mfaVerified = await ensureMFA();
+        if (!mfaVerified) return;
+
         const oldPath = getAvatarStoragePath(
             currentProfile.avatar_url
         );
@@ -283,12 +291,18 @@ removeProfilePhoto.addEventListener('click', async () => {
     }
 });
 
+// ========================================
+// LOAD USER PROFILE
+// ========================================
+
 if (user) {
     try {
         currentProfile = await getProfile(user.id);
+
         showProfilePhoto(currentProfile.avatar_url);
+
         document.getElementById('profileFullName').value =
-    currentProfile.full_name || '';
+            currentProfile.full_name || '';
 
         document.getElementById('welcomeText').textContent =
             `Signed in as ${currentProfile.full_name || user.email}`;
@@ -306,7 +320,6 @@ if (user) {
         showNotice(error.message, 'error');
     }
 }
-
 
 // ========================================
 // CHANGE PASSWORD
@@ -348,15 +361,15 @@ document.getElementById('changePasswordForm')
         button.textContent = 'Updating...';
 
         try {
-   const mfaVerified = await ensureMFA();
-if (!mfaVerified) return;
+            const mfaVerified = await ensureMFA();
+            if (!mfaVerified) return;
 
-const { error } = await supabase.auth.updateUser({
-    current_password: currentPassword,
-    password: newPassword
-});
+            const { error } = await supabase.auth.updateUser({
+                current_password: currentPassword,
+                password: newPassword
+            });
 
-if (error) throw error;
+            if (error) throw error;
 
             document.getElementById('changePasswordForm').reset();
 
@@ -370,7 +383,6 @@ if (error) throw error;
             button.textContent = 'Update Password';
         }
     });
-
 
 // ========================================
 // PASSWORD RESET EMAIL
@@ -412,7 +424,6 @@ document.getElementById('sendResetEmail')
             button.textContent = 'Send Reset Email';
         }
     });
-
 
 // ========================================
 // PREMIUM BLUE GLASS CONFIRMATION MODAL
@@ -498,7 +509,6 @@ function confirmDeleteAccount() {
     });
 }
 
-
 // ========================================
 // ACCOUNT DELETION
 // ========================================
@@ -533,6 +543,9 @@ document.getElementById('deleteAccountButton')
         button.textContent = 'Deleting Account...';
 
         try {
+            const mfaVerified = await ensureMFA();
+            if (!mfaVerified) return;
+
             const { data: sessionData, error: sessionError } =
                 await supabase.auth.getSession();
 
@@ -627,6 +640,9 @@ document.getElementById('updateProfileForm')
         button.textContent = 'Saving...';
 
         try {
+            const mfaVerified = await ensureMFA();
+            if (!mfaVerified) return;
+
             const { error } = await supabase
                 .from('profiles')
                 .update({ full_name: fullName })
@@ -653,7 +669,6 @@ document.getElementById('updateProfileForm')
         }
     });
 
-
 // ========================================
 // LOGOUT
 // ========================================
@@ -670,4 +685,3 @@ document.getElementById('logoutButton')
 
         window.location.href = 'login.html';
     });
-
