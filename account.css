@@ -219,3 +219,48 @@ html[data-theme="dark"]{--am-bg:#0b1120;--am-card:#111827;--am-text:#f8fafc;--am
     }
 }
 
+
+.google-signup-btn {
+  width: 100%;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: #ffffff;
+  color: #202124;
+  border: 1px solid #dadce0;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .2s, box-shadow .2s;
+}
+
+.google-signup-btn:hover {
+  background: #f8faff;
+  box-shadow: 0 2px 8px rgba(0,0,0,.10);
+}
+
+.google-signup-btn:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 22px 0;
+  color: #8b95a5;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #e2e8f0;
+}
