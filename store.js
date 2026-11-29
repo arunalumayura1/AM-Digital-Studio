@@ -748,34 +748,35 @@ async function submitWhatsAppOrder(event) {
             .single();
 
         if (insertError) throw insertError;
-       // Send store order notification to AM Digital Studio
-try {
-    const { error: notificationError } = await supabase.functions.invoke(
-        'send-store-order-notification',
-        {
-            body: {
-                trackingNumber: savedOrder.tracking_number,
-                customerName: name,
-                customerEmail: user.email || null,
-                customerPhone: phone,
-                deliveryAddress: address,
-                customerNote: note || null,
-                items,
-                totalAmount: total
-            }
-        }
-    );
 
-  if (notificationError) {
-    console.error('ORDER EMAIL ERROR:', notificationError);
-    alert('Order saved, but email notification failed: ' + notificationError.message);
-} else {
-    console.log('ORDER EMAIL SENT SUCCESSFULLY');
-}
-    }
-} catch (emailError) {
-    console.error('Order email notification error:', emailError);
-}
+        // Send store order notification to AM Digital Studio
+        try {
+            const { error: notificationError } = await supabase.functions.invoke(
+                'send-store-order-notification',
+                {
+                    body: {
+                        trackingNumber: savedOrder.tracking_number,
+                        customerName: name,
+                        customerEmail: user.email || null,
+                        customerPhone: phone,
+                        deliveryAddress: address,
+                        customerNote: note || null,
+                        items,
+                        totalAmount: total
+                    }
+                }
+            );
+
+            if (notificationError) {
+                console.error('ORDER EMAIL ERROR:', notificationError);
+                alert('Order saved, but email notification failed: ' + notificationError.message);
+            } else {
+                console.log('ORDER EMAIL SENT SUCCESSFULLY');
+            }
+        } catch (emailError) {
+            console.error('Order email notification error:', emailError);
+        }
+
 
         const message = buildWhatsAppMessage({ name, phone, address, note }) +
             `\n\n*AMDS Tracking Number: ${savedOrder.tracking_number}*`;
