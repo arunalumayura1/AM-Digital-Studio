@@ -458,8 +458,9 @@ document.addEventListener("keydown", e => {
     }
 });
 
+
 /* ==========================
-   EMAILJS CONTACT FORM
+   RESEND SUPPORT CONTACT FORM
 ========================== */
 
 const emailForm = document.getElementById("emailForm");
@@ -467,55 +468,59 @@ const emailStatus = document.getElementById("emailStatus");
 const sendEmailBtn = document.getElementById("sendEmailBtn");
 
 if (emailForm && sendEmailBtn && emailStatus) {
-    emailForm.addEventListener("submit", e => {
+    emailForm.addEventListener("submit", async (e) => {
         e.preventDefault();
+
+        if (sendEmailBtn.disabled) return;
 
         sendEmailBtn.disabled = true;
 
         const buttonText = sendEmailBtn.querySelector("span");
+        if (buttonText) buttonText.textContent = "Sending...";
 
-        if (buttonText) {
-            buttonText.textContent = "Sending...";
-        }
-
-        const templateParams = {
+        const payload = {
             name: document.getElementById("senderName").value.trim(),
             email: document.getElementById("senderEmail").value.trim(),
             subject: document.getElementById("emailSubject").value.trim(),
             message: document.getElementById("emailMessage").value.trim()
         };
 
-        emailjs.send(
-            "service_erxcjq7",
-            "template_79wqgy1",
-            templateParams
-        )
-        .then(() => {
-            emailStatus.textContent = "✓ Message sent successfully!";
-            emailStatus.className = "email-status success";
+        try {
+            const response = await fetch(
+                "https://thsoottsbatrxszyolpe.supabase.co/functions/v1/send-support-message",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(payload)
+                }
+            );
 
-            emailForm.reset();
+            const result = await response.json();
 
-            if (buttonText) {
-                buttonText.textContent = "Sent ✓";
+            if (!response.ok || !result.success) {
+                throw new Error(result.error || "Message sending failed");
             }
 
+            emailStatus.textContent = "✓ Message sent successfully!";
+            emailStatus.className = "email-status success";
+            emailForm.reset();
+
+            if (buttonText) buttonText.textContent = "Sent ✓";
+
             setTimeout(() => {
-                if (emailPopup) {
-                    emailPopup.classList.remove("active");
-                }
+                if (emailPopup) emailPopup.classList.remove("active");
 
                 document.body.style.overflow = "";
                 emailStatus.textContent = "";
                 sendEmailBtn.disabled = false;
 
-                if (buttonText) {
-                    buttonText.textContent = "Send Message";
-                }
+                if (buttonText) buttonText.textContent = "Send Message";
             }, 2000);
-        })
-        .catch(error => {
-            console.error("Email sending failed:", error);
+
+        } catch (error) {
+            console.error("Support email failed:", error);
 
             emailStatus.textContent =
                 "✕ Failed to send message. Please try again.";
@@ -523,12 +528,11 @@ if (emailForm && sendEmailBtn && emailStatus) {
             emailStatus.className = "email-status error";
             sendEmailBtn.disabled = false;
 
-            if (buttonText) {
-                buttonText.textContent = "Send Message";
-            }
-        });
+            if (buttonText) buttonText.textContent = "Send Message";
+        }
     });
 }
+
 // ========================================
 // PREMIUM SITE SEARCH - FIXED
 // ========================================
