@@ -589,6 +589,7 @@ async function copyOrderDetails() {
    PART 6 — FACEBOOK MESSENGER
 ========================================= */
 
+
 /* =========================================
    PART 6 — FACEBOOK MESSENGER
 ========================================= */
@@ -615,45 +616,76 @@ document.addEventListener("DOMContentLoaded", () => {
 
         try {
 
+            // Check order saving function.
             if (typeof window.amdsSaveServiceOrder !== "function") {
                 throw new Error(
                     "Order system is not ready. Please refresh and try again."
                 );
             }
 
-            // Save the order only after the button is clicked.
+            // Save service order to Supabase.
             const trackingNumber =
                 await window.amdsSaveServiceOrder();
 
-            // Stop if login is required or saving did not complete.
+            // Stop if login is required or saving failed.
             if (!trackingNumber) {
                 goToChatBtn.disabled = false;
                 goToChatBtn.textContent = "Go to Chat";
                 return;
             }
 
+            // Send service order email notification.
+            try {
+
+                if (typeof window.amdsSendServiceOrderEmail !== "function") {
+                    throw new Error(
+                        "Email notification function is not ready."
+                    );
+                }
+
+                await window.amdsSendServiceOrderEmail();
+
+                console.log(
+                    "Service order email notification sent ✓"
+                );
+
+            } catch (emailError) {
+
+                console.error(
+                    "Service order email failed:",
+                    emailError
+                );
+
+            }
+
             // Copy order details after successful saving.
             const copied = await copyOrderDetails();
 
             if (!copied) {
+
                 alert(
                     "Your order was saved successfully.\n" +
                     "Tracking Number: " + trackingNumber +
                     "\n\nPlease copy your order details manually."
                 );
+
                 goToChatBtn.disabled = false;
                 goToChatBtn.textContent = "Go to Chat";
                 return;
             }
 
+            // Show copy success notification.
             showCopyNotification();
 
-            // Open Messenger only after successful order saving.
+            // Open Facebook Messenger.
             window.location.href = FACEBOOK_PAGE_CHAT_URL;
 
         } catch (error) {
 
-            console.error("Order submission failed:", error);
+            console.error(
+                "Order submission failed:",
+                error
+            );
 
             alert(
                 "Could not complete your order.\n\n" +
@@ -662,11 +694,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
             goToChatBtn.disabled = false;
             goToChatBtn.textContent = "Go to Chat";
+
         }
 
     });
 
 });
+
 
 /* =========================================
    PART 7 — COPY SUCCESS NOTIFICATION
