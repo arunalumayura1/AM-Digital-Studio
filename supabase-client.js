@@ -1,6 +1,6 @@
 // AM Digital Studio — Supabase client
 // The publishable key is intended for browser use. Keep RLS enabled.
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.102.0/+esm';
 
 export const SUPABASE_URL = 'https://thsoottsbatrxszyolpe.supabase.co';
 export const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_uQ04dgZlSaczNM9izYlscg_-rP6DsEb';
