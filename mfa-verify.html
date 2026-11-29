@@ -1,0 +1,65 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1677ff">
+  <title>Verify Your Identity | AM Digital Studio</title>
+  <link rel="stylesheet" href="account.css">
+  <script type="module" src="mfa-verify.js"></script>
+  <script src="account-theme.js" defer></script>
+  <link rel="icon" type="image/png" href="wdf.png">
+</head>
+<body>
+
+<header class="am-header">
+  <a class="brand" href="index.html">AM <span>Digital Studio</span></a>
+  <nav class="am-nav">
+    <a href="index.html">Home</a>
+  </nav>
+</header>
+
+<main class="auth-wrap">
+  <section class="auth-card">
+    <span class="eyebrow">ACCOUNT SECURITY</span>
+    <h1>Verify it's you</h1>
+    <p class="muted">
+      Open your authenticator app and enter the current 6-digit security code.
+    </p>
+
+    <div id="mfaNotice" class="notice" hidden></div>
+
+    <form id="mfaVerifyForm">
+      <div class="field">
+        <label for="mfaCode">Authenticator code</label>
+        <input
+          id="mfaCode"
+          type="text"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          maxlength="6"
+          pattern="[0-9]{6}"
+          placeholder="000000"
+          required
+          autofocus
+        >
+      </div>
+
+      <button class="btn full" id="verifyMfaButton" type="submit">
+        Verify & Continue
+      </button>
+    </form>
+
+    <p class="auth-foot">
+      Use the code from the authenticator app connected to your account.
+    </p>
+  </section>
+</main>
+
+<footer class="footer-note">
+  © 2026 AM Digital Studio · Sri Lanka
+</footer>
+
+</body>
+</html>
