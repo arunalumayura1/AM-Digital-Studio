@@ -148,6 +148,7 @@ window.amdsUpdatePayment = async ({ orderID } = {}) => {
 
 
 
+
 window.amdsSendServiceOrderEmail = async () => {
     const trackingNumber = localStorage.getItem(
         'amds-service-tracking-number'
@@ -159,25 +160,54 @@ window.amdsSendServiceOrderEmail = async () => {
 
     const value = key => localStorage.getItem(key) || '';
 
+    const { data: { user }, error: authError } =
+        await supabase.auth.getUser();
+
+    if (authError) throw authError;
+
+    const customerEmail =
+        value('customerEmail').trim() || user?.email || '';
+
+    const price =
+        Number(
+            String(value('selectedPrice')).replace(/[^0-9.]/g, '')
+        ) || 0;
+
+    const projectDetails = [
+        'Project: ' + value('projectTitle'),
+        'Description: ' + value('projectDescription'),
+        'Delivery: ' + value('selectedDelivery'),
+        'Country: ' + value('customerCountry')
+    ].join('\n\n');
+
     const { error } = await supabase.functions.invoke(
         'send-store-order-notification',
         {
             body: {
                 trackingNumber,
                 customerName: value('customerName'),
-                customerEmail: value('customerEmail'),
+                customerEmail,
                 customerPhone: value('customerWhatsApp'),
                 deliveryAddress: value('customerCountry'),
-                customerNote: value('projectDescription'),
+                customerNote: projectDetails,
                 items: [{
-                    name: value('serviceName') + ' - ' + value('selectedPackage'),
+                    name:
+                        value('serviceName') +
+                        ' - ' +
+                        value('selectedPackage'),
                     quantity: 1,
-                    price: Number(value('selectedPrice')) || 0
+                    price
                 }],
-                totalAmount: Number(value('selectedPrice')) || 0
+                totalAmount: price
             }
         }
     );
 
-    if (error) throw error;
+    if (error) {
+        console.error('Service email error:', error);
+        throw error;
+    }
+
+    console.log('Service order email sent successfully ✓');
 };
+
