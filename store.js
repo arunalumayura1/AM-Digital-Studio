@@ -766,8 +766,12 @@ try {
         }
     );
 
-    if (notificationError) {
-        console.error('Order email notification failed:', notificationError);
+  if (notificationError) {
+    console.error('ORDER EMAIL ERROR:', notificationError);
+    alert('Order saved, but email notification failed: ' + notificationError.message);
+} else {
+    console.log('ORDER EMAIL SENT SUCCESSFULLY');
+}
     }
 } catch (emailError) {
     console.error('Order email notification error:', emailError);
