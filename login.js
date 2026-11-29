@@ -9,26 +9,48 @@ const emailInput = document.getElementById('email');
 const passwordInput = document.getElementById('password');
 const forgotLink = document.getElementById('forgotPasswordLink');
 
-// NORMAL LOGIN
+// NORMAL LOGIN + MFA CHECK
 form.addEventListener('submit', async (event) => {
     event.preventDefault();
 
     button.disabled = true;
     button.textContent = 'Signing in…';
 
-    const { data, error } = await supabase.auth.signInWithPassword({
-        email: emailInput.value.trim(),
-        password: passwordInput.value
-    });
+    try {
+        const { error: loginError } =
+            await supabase.auth.signInWithPassword({
+                email: emailInput.value.trim(),
+                password: passwordInput.value
+            });
 
-    if (error) {
+        if (loginError) throw loginError;
+
+        // Check enrolled MFA factors
+        const { data: factorsData, error: factorsError } =
+            await supabase.auth.mfa.listFactors();
+
+        if (factorsError) throw factorsError;
+
+        const verifiedFactors = (factorsData?.totp || [])
+            .filter(factor => factor.status === 'verified');
+
+        // No verified authenticator yet: go to setup
+        if (verifiedFactors.length === 0) {
+            location.href = 'mfa-setup.html';
+            return;
+        }
+
+        // Authenticator already enrolled: request 6-digit code
+        const factorId = verifiedFactors[0].id;
+
+        location.href =
+            `mfa-verify.html?factorId=${encodeURIComponent(factorId)}`;
+
+    } catch (error) {
         showMessage(notice, error.message, 'error');
         button.disabled = false;
         button.textContent = 'Sign In';
-        return;
     }
-
-    location.href = 'home.html';
 });
 
 
@@ -38,7 +60,6 @@ forgotLink.addEventListener('click', async (event) => {
 
     const email = emailInput.value.trim();
 
-    // Check email address
     if (!email || !emailInput.validity.valid) {
         showMessage(
             notice,
@@ -53,23 +74,28 @@ forgotLink.addEventListener('click', async (event) => {
     forgotLink.style.pointerEvents = 'none';
     forgotLink.textContent = 'Sending reset email…';
 
-    const { error } = await supabase.auth.resetPasswordForEmail(
-        email,
-        {
-            redirectTo: 'https://www.amdigitalstudio.site/reset-password.html'
-        }
-    );
+    try {
+        const { error } = await supabase.auth.resetPasswordForEmail(
+            email,
+            {
+                redirectTo:
+                    'https://www.amdigitalstudio.site/reset-password.html'
+            }
+        );
 
-    if (error) {
-        showMessage(notice, error.message, 'error');
-    } else {
+        if (error) throw error;
+
         showMessage(
             notice,
             'Password reset link sent! Please check your email inbox.',
             'success'
         );
-    }
 
-    forgotLink.textContent = 'Forgot Password?';
-    forgotLink.style.pointerEvents = 'auto';
+    } catch (error) {
+        showMessage(notice, error.message, 'error');
+
+    } finally {
+        forgotLink.textContent = 'Forgot Password?';
+        forgotLink.style.pointerEvents = 'auto';
+    }
 });
