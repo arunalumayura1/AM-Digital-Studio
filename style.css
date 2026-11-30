@@ -5483,3 +5483,84 @@ html[data-theme="dark"] .search-result-description {
     }
 }
 
+
+/* =================================
+   PERSONALIZED WELCOME SECTION
+================================= */
+
+.personal-welcome[hidden] {
+    display: none !important;
+}
+
+.personal-welcome {
+    width: min(92%, 900px);
+    margin: 28px auto 18px;
+    padding: 22px 28px;
+    text-align: center;
+    border-radius: 20px;
+    background: linear-gradient(
+        120deg,
+        rgba(22, 119, 255, 0.08),
+        rgba(115, 87, 255, 0.08)
+    );
+    border: 1px solid rgba(22, 119, 255, 0.15);
+    animation: welcomeFadeIn 0.7s ease both;
+}
+
+.welcome-greeting {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.welcome-date {
+    color: #1677ff;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+#welcomeTitle {
+    margin: 0;
+    font-size: clamp(23px, 4vw, 32px);
+    font-weight: 800;
+    color: #1677ff;
+    line-height: 1.3;
+}
+
+#welcomeMessage {
+    margin: 0;
+    color: #777;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+@keyframes welcomeFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Mobile Responsive */
+@media (max-width: 600px) {
+    .personal-welcome {
+        width: 92%;
+        margin: 20px auto 14px;
+        padding: 18px 14px;
+        border-radius: 16px;
+    }
+
+    #welcomeTitle {
+        font-size: 23px;
+    }
+
+    #welcomeMessage {
+        font-size: 13px;
+    }
+}
