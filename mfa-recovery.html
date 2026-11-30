@@ -5,60 +5,71 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#1677ff">
+
   <title>Recover Authenticator | AM Digital Studio</title>
+
   <link rel="stylesheet" href="account.css">
+  <link rel="icon" type="image/png" href="wdf.png">
+
   <script type="module" src="mfa-recovery.js"></script>
   <script src="account-theme.js" defer></script>
-  <link rel="icon" type="image/png" href="wdf.png">
+
   <style>
-    .mfa-qr-wrap {
-      display: flex;
-      justify-content: center;
-      margin: 22px 0;
+    .mfa-recovery-icon {
+      width: 64px;
+      height: 64px;
+      display: grid;
+      place-items: center;
+      margin: 20px auto;
+      border-radius: 18px;
+      background: rgba(22,119,255,.10);
+      color: #1677ff;
+      font-size: 30px;
     }
-    .mfa-qr {
-      width: 220px;
-      max-width: 100%;
-      padding: 12px;
-      background: #fff;
-      border: 1px solid #e5e7eb;
-      border-radius: 14px;
-    }
-    .mfa-secret {
-      display: block;
-      padding: 12px;
-      margin: 12px 0 20px;
-      overflow-wrap: anywhere;
-      background: rgba(128,128,128,.10);
-      border-radius: 10px;
+
+    .mfa-help {
       font-size: 13px;
-      user-select: all;
+      line-height: 1.7;
+      opacity: .85;
     }
+
+    .mfa-loading {
+      text-align: center;
+      padding: 24px 0;
+    }
+
     .mfa-code {
       width: 100%;
       box-sizing: border-box;
       text-align: center;
-      letter-spacing: 8px;
-      font-size: 23px;
+      letter-spacing: 10px;
+      font-size: 25px;
       font-weight: 700;
+      padding: 14px;
     }
-    .mfa-help {
+
+    .mfa-security-note {
+      margin-top: 20px;
+      padding: 14px;
+      border-radius: 12px;
+      background: rgba(22,119,255,.07);
       font-size: 13px;
       line-height: 1.6;
-      opacity: .85;
     }
-    .mfa-loading {
-      text-align: center;
-      padding: 20px 0;
+
+    .mfa-step {
+      margin: 20px 0;
     }
   </style>
 </head>
+
 <body>
 
 <header class="am-header">
   <a class="brand" href="index.html">
     AM <span>Digital Studio</span>
   </a>
+
   <nav class="am-nav">
     <a href="index.html">Home</a>
   </nav>
@@ -68,45 +79,45 @@
   <section class="auth-card">
 
     <span class="eyebrow">ACCOUNT SECURITY</span>
+
+    <div class="mfa-recovery-icon" aria-hidden="true">
+      🔐
+    </div>
+
     <h1>Recover Authenticator</h1>
 
     <p class="muted">
-      Connect a new authenticator app. Your existing authenticator
-      will remain active until the new one has been verified.
+      Verify your registered email address to recover access
+      to your AM Digital Studio account.
     </p>
 
-    <div id="recoveryNotice" class="notice" hidden></div>
+    <div
+      id="recoveryNotice"
+      class="notice"
+      role="status"
+      aria-live="polite"
+      hidden
+    ></div>
 
     <div id="recoveryLoading" class="mfa-loading">
-      Preparing a secure replacement...
+      Preparing secure recovery...
     </div>
 
     <div id="recoveryContent" hidden>
 
-      <h3>Step 1 – Scan the new QR code</h3>
+      <div class="mfa-step">
+        <h3>Verify your email address</h3>
 
-      <p class="mfa-help">
-        Open Google Authenticator, Microsoft Authenticator or
-        another TOTP authenticator app and scan this QR code.
-      </p>
-
-      <div class="mfa-qr-wrap">
-        <img
-          id="recoveryQr"
-          class="mfa-qr"
-          alt="New authenticator QR code"
-        >
+        <p class="mfa-help">
+          We have sent a 6-digit verification code to your
+          registered email address. Enter that code below
+          to continue.
+        </p>
       </div>
-
-      <p class="mfa-help">
-        If you cannot scan it, enter this setup key manually.
-      </p>
-
-      <code id="recoverySecret" class="mfa-secret"></code>
 
       <div class="field">
         <label for="recoveryCode">
-          Step 2 – Verify the new authenticator
+          Email verification code
         </label>
 
         <input
@@ -118,6 +129,7 @@
           maxlength="6"
           pattern="[0-9]{6}"
           placeholder="000000"
+          aria-label="Six digit email verification code"
           required
         >
       </div>
@@ -127,16 +139,21 @@
         id="confirmRecoveryButton"
         type="button"
       >
-        Verify New Authenticator
+        Verify Email Code
       </button>
 
-      <p class="mfa-help" style="margin-top:16px;">
-        The old authenticator will only be removed after
-        the new authenticator is verified.
-        Do not share the QR code or setup key.
-      </p>
+      <div class="mfa-security-note">
+        <strong>Security information</strong>
+        <p>
+          Your email verification code expires after 10 minutes.
+          After successful verification, your old authenticator
+          will be removed and you will need to sign in again
+          to set up a new authenticator.
+        </p>
+      </div>
 
     </div>
+
   </section>
 </main>
 
@@ -146,3 +163,4 @@
 
 </body>
 </html>
+
