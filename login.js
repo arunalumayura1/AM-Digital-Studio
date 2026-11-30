@@ -9,7 +9,65 @@ const emailInput = document.getElementById('email');
 const passwordInput = document.getElementById('password');
 const forgotLink = document.getElementById('forgotPasswordLink');
 
-// NORMAL LOGIN + MFA CHECK
+const googleButton = document.getElementById('googleLoginButton');
+const linkedinButton = document.getElementById('linkedinLoginButton');
+
+// SOCIAL LOGIN
+async function startOAuth(buttonElement, provider, label, scopes) {
+    if (!buttonElement) return;
+
+    const labelElement = buttonElement.querySelector('span');
+
+    buttonElement.disabled = true;
+
+    if (labelElement) {
+        labelElement.textContent = `Connecting to ${label}...`;
+    }
+
+    try {
+        const options = {
+            redirectTo: `${window.location.origin}/my-orders.html`
+        };
+
+        if (scopes) {
+            options.scopes = scopes;
+        }
+
+        const { error } = await supabase.auth.signInWithOAuth({
+            provider,
+            options
+        });
+
+        if (error) throw error;
+
+    } catch (error) {
+        showMessage(notice, error.message, 'error');
+
+        buttonElement.disabled = false;
+
+        if (labelElement) {
+            labelElement.textContent = `Continue with ${label}`;
+        }
+    }
+}
+
+// GOOGLE LOGIN
+googleButton?.addEventListener('click', () => {
+    startOAuth(googleButton, 'google', 'Google');
+});
+
+// LINKEDIN LOGIN
+// Supabase Provider ID: linkedin_oidc
+linkedinButton?.addEventListener('click', () => {
+    startOAuth(
+        linkedinButton,
+        'linkedin_oidc',
+        'LinkedIn',
+        'openid profile email'
+    );
+});
+
+// EMAIL + PASSWORD LOGIN
 form.addEventListener('submit', async (event) => {
     event.preventDefault();
 
@@ -34,13 +92,13 @@ form.addEventListener('submit', async (event) => {
         const verifiedFactors = (factorsData?.totp || [])
             .filter(factor => factor.status === 'verified');
 
-        // No verified authenticator yet: go to setup
+        // No verified authenticator
         if (verifiedFactors.length === 0) {
             location.href = 'mfa-setup.html';
             return;
         }
 
-        // Authenticator already enrolled: request 6-digit code
+        // Existing authenticator
         const factorId = verifiedFactors[0].id;
 
         location.href =
@@ -48,11 +106,11 @@ form.addEventListener('submit', async (event) => {
 
     } catch (error) {
         showMessage(notice, error.message, 'error');
+
         button.disabled = false;
         button.textContent = 'Sign In';
     }
 });
-
 
 // FORGOT PASSWORD
 forgotLink.addEventListener('click', async (event) => {
