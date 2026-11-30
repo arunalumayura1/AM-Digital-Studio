@@ -264,3 +264,34 @@ html[data-theme="dark"]{--am-bg:#0b1120;--am-card:#111827;--am-text:#f8fafc;--am
   height: 1px;
   background: #e2e8f0;
 }
+
+/* LinkedIn OAuth Button */
+
+.linkedin-signup-btn {
+    width: 100%;
+    min-height: 48px;
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    border: 1px solid #d5dbe5;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #202124;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.linkedin-signup-btn:hover {
+    background: #f3f8fc;
+    border-color: #0a66c2;
+    transform: translateY(-1px);
+}
+
+.linkedin-signup-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
