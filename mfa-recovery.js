@@ -4,34 +4,90 @@ import { supabase } from './supabase-client.js';
 const notice = document.getElementById('recoveryNotice');
 const loading = document.getElementById('recoveryLoading');
 const content = document.getElementById('recoveryContent');
-const qr = document.getElementById('recoveryQr');
-const secret = document.getElementById('recoverySecret');
 const codeInput = document.getElementById('recoveryCode');
 const button = document.getElementById('confirmRecoveryButton');
 
 const params = new URLSearchParams(window.location.search);
 const oldFactorId = params.get('factorId');
-const requestedReturn = params.get('returnTo');
 
-const returnTo = requestedReturn === 'reset-password'
-    ? 'reset-password.html'
-    : 'home.html';
-
-let userId = null;
-let newFactorId = null;
-let initialized = false;
+let sessionId = null;
+let recoveryToken = null;
+let stage = 'requesting';
+let busy = false;
 
 function showNotice(message, type = 'info') {
+    if (!notice) return;
+
     notice.textContent = message;
     notice.className = `notice ${type}`;
     notice.hidden = false;
 }
 
-async function initializeRecovery() {
-    if (initialized) return;
-    initialized = true;
+function setBusy(value) {
+    busy = value;
+    button.disabled = value;
+}
 
+function showOtpForm() {
+    loading.hidden = true;
+    content.hidden = false;
+
+    // The existing input is now used for the email OTP.
+    codeInput.value = '';
+    codeInput.type = 'text';
+    codeInput.inputMode = 'numeric';
+    codeInput.autocomplete = 'one-time-code';
+    codeInput.maxLength = 6;
+    codeInput.placeholder = 'Enter 6-digit email code';
+
+    button.textContent = 'Verify Email Code';
+
+    showNotice(
+        'A 6-digit recovery code has been sent to your registered email.',
+        'success'
+    );
+
+    codeInput.focus();
+}
+
+async function callRecoveryFunction(payload) {
+    const { data, error } = await supabase.functions.invoke(
+        'mfa-account-recovery',
+        { body: payload }
+    );
+
+    if (error) {
+        let message = error.message || 'Recovery request failed.';
+
+        // Try to read the actual Edge Function error response.
+        if (error.context && typeof error.context.json === 'function') {
+            try {
+                const details = await error.context.json();
+                if (details?.error) message = details.error;
+            } catch {
+                // Keep the original error message.
+            }
+        }
+
+        throw new Error(message);
+    }
+
+    if (!data) {
+        throw new Error('No response received from recovery service.');
+    }
+
+    if (data.error) {
+        throw new Error(data.error);
+    }
+
+    return data;
+}
+
+async function initializeRecovery() {
     try {
+        loading.hidden = false;
+        content.hidden = true;
+
         const { data: userData, error: userError } =
             await supabase.auth.getUser();
 
@@ -41,8 +97,6 @@ async function initializeRecovery() {
             );
         }
 
-        userId = userData.user.id;
-
         const { data: factorsData, error: factorsError } =
             await supabase.auth.mfa.listFactors();
 
@@ -51,121 +105,129 @@ async function initializeRecovery() {
         const verifiedFactors = (factorsData?.totp || [])
             .filter(factor => factor.status === 'verified');
 
-        const oldFactor = verifiedFactors.find(
-            factor => factor.id === oldFactorId
-        );
-
-        if (!oldFactor) {
+        if (verifiedFactors.length === 0) {
             throw new Error(
-                'The original authenticator could not be confirmed.'
+                'No verified authenticator was found on this account.'
             );
         }
 
-        // Keep old factor until new one is verified.
-        const { data: enrollData, error: enrollError } =
-            await supabase.auth.mfa.enroll({
-                factorType: 'totp',
-                friendlyName:
-                    `AM Digital Studio Replacement ${new Date()
-                    .toISOString().slice(0, 10)}`
-            });
+        let selectedFactor = null;
 
-        if (enrollError) throw enrollError;
+        if (oldFactorId) {
+            selectedFactor = verifiedFactors.find(
+                factor => factor.id === oldFactorId
+            );
+        } else if (verifiedFactors.length === 1) {
+            selectedFactor = verifiedFactors[0];
+        }
 
-        newFactorId = enrollData.id;
+        if (!selectedFactor) {
+            throw new Error(
+                'Could not identify the old authenticator. Please restart recovery.'
+            );
+        }
 
-        qr.src = enrollData.totp.qr_code;
-        secret.textContent = enrollData.totp.secret;
+        showNotice('Sending your recovery code...', 'info');
 
-        loading.hidden = true;
-        content.hidden = false;
+        const result = await callRecoveryFunction({
+            action: 'request_otp',
+            factor_id: selectedFactor.id
+        });
 
-        codeInput.focus();
+        if (!result.success || !result.session_id) {
+            throw new Error(
+                result.message || 'Could not send the recovery code.'
+            );
+        }
+
+        sessionId = result.session_id;
+        stage = 'verify';
+
+        showOtpForm();
 
     } catch (error) {
         loading.hidden = true;
+        content.hidden = true;
         showNotice(error.message, 'error');
     }
 }
 
-button.addEventListener('click', async () => {
-    const code = codeInput.value.trim();
+async function handleRecovery() {
+    if (busy) return;
 
-    if (!/^\d{6}$/.test(code)) {
+    if (stage !== 'verify' || !sessionId) {
         showNotice(
-            'Enter the current 6-digit code from your NEW authenticator app.',
+            'Recovery is not ready. Refresh the page and try again.',
+            'error'
+        );
+        return;
+    }
+
+    const otp = codeInput.value.trim();
+
+    if (!/^\d{6}$/.test(otp)) {
+        showNotice(
+            'Enter the 6-digit code sent to your email.',
             'error'
         );
         codeInput.focus();
         return;
     }
 
-    if (!newFactorId || !oldFactorId || !userId) {
-        showNotice(
-            'Authenticator recovery is not ready. Refresh and try again.',
-            'error'
-        );
-        return;
-    }
-
-    button.disabled = true;
-    button.textContent = 'Verifying new authenticator...';
+    setBusy(true);
+    button.textContent = 'Verifying code...';
 
     try {
-        const { data: challengeData, error: challengeError } =
-            await supabase.auth.mfa.challenge({
-                factorId: newFactorId
-            });
+        // STEP 1: Verify email OTP.
+        const verification = await callRecoveryFunction({
+            action: 'verify_otp',
+            session_id: sessionId,
+            otp
+        });
 
-        if (challengeError) throw challengeError;
-
-        const { error: verifyError } =
-            await supabase.auth.mfa.verify({
-                factorId: newFactorId,
-                challengeId: challengeData.id,
-                code
-            });
-
-        if (verifyError) throw verifyError;
-
-        const { data: levelData, error: levelError } =
-            await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-
-        if (levelError) throw levelError;
-
-        if (levelData.currentLevel !== 'aal2') {
+        if (!verification.success || !verification.recovery_token) {
             throw new Error(
-                'The new authenticator was not fully verified.'
+                verification.message || 'Email verification failed.'
             );
         }
 
-        // Remove old factor only after new factor is verified.
-        const { error: removeError } =
-            await supabase.auth.mfa.unenroll({
-                factorId: oldFactorId
-            });
-
-        if (removeError) {
-            showNotice(
-                'New authenticator is verified, but the old one could not be removed. ' +
-                removeError.message,
-                'error'
-            );
-
-            button.textContent = 'New Authenticator Verified';
-            return;
-        }
+        recoveryToken = verification.recovery_token;
 
         showNotice(
-            'Authenticator recovered successfully.',
+            'Email verified. Removing your old authenticator...',
+            'info'
+        );
+
+        button.textContent = 'Completing recovery...';
+
+        // STEP 2: Complete recovery and remove the old factor.
+        const completion = await callRecoveryFunction({
+            action: 'complete_recovery',
+            session_id: sessionId,
+            recovery_token: recoveryToken
+        });
+
+        if (!completion.success) {
+            throw new Error(
+                completion.message || 'Could not complete account recovery.'
+            );
+        }
+
+        stage = 'complete';
+        codeInput.disabled = true;
+
+        button.disabled = true;
+        button.textContent = 'Recovery Complete';
+
+        showNotice(
+            'Your old authenticator has been removed. All sessions may be signed out. Please sign in again and set up a new authenticator.',
             'success'
         );
 
-        button.textContent = 'Recovery Complete';
-
+        // Return to the website. The user must sign in again.
         setTimeout(() => {
-            window.location.href = returnTo;
-        }, 1200);
+            window.location.replace('index.html');
+        }, 4000);
 
     } catch (error) {
         showNotice(error.message, 'error');
@@ -173,8 +235,17 @@ button.addEventListener('click', async () => {
         codeInput.value = '';
         codeInput.focus();
 
-        button.disabled = false;
-        button.textContent = 'Verify New Authenticator';
+        button.textContent = 'Verify Email Code';
+        setBusy(false);
+    }
+}
+
+button.addEventListener('click', handleRecovery);
+
+codeInput.addEventListener('keydown', event => {
+    if (event.key === 'Enter') {
+        event.preventDefault();
+        handleRecovery();
     }
 });
 
