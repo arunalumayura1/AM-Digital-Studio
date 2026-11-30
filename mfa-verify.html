@@ -14,7 +14,9 @@
 <body>
 
 <header class="am-header">
-  <a class="brand" href="index.html">AM <span>Digital Studio</span></a>
+  <a class="brand" href="index.html">
+    AM <span>Digital Studio</span>
+  </a>
   <nav class="am-nav">
     <a href="index.html">Home</a>
   </nav>
@@ -22,8 +24,10 @@
 
 <main class="auth-wrap">
   <section class="auth-card">
+
     <span class="eyebrow">ACCOUNT SECURITY</span>
     <h1>Verify it's you</h1>
+
     <p class="muted">
       Open your authenticator app and enter the current 6-digit security code.
     </p>
@@ -33,6 +37,7 @@
     <form id="mfaVerifyForm">
       <div class="field">
         <label for="mfaCode">Authenticator code</label>
+
         <input
           id="mfaCode"
           type="text"
@@ -54,6 +59,14 @@
     <p class="auth-foot">
       Use the code from the authenticator app connected to your account.
     </p>
+
+    <p class="auth-foot">
+      Can't access that authenticator?
+      <a id="recoverMfaLink" href="mfa-recovery.html">
+        Set up a new authenticator
+      </a>
+    </p>
+
   </section>
 </main>
 
