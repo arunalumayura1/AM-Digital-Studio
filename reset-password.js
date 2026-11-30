@@ -58,6 +58,24 @@ function createMFAInterface(factor) {
             >
 
             <button
+                id="recoverResetMfa"
+                type="button"
+                style="
+                    width:100%;
+                    margin-top:10px;
+                    padding:12px;
+                    background:transparent;
+                    color:#1677ff;
+                    border:1px solid #1677ff;
+                    border-radius:10px;
+                    font-weight:600;
+                    cursor:pointer;
+                "
+            >
+                Can't access it? Set up a new authenticator
+            </button>
+
+            <button
                 id="verifyResetMfa"
                 type="button"
                 style="
@@ -84,8 +102,18 @@ function createMFAInterface(factor) {
 
     const codeInput = panel.querySelector('#resetMfaCode');
     const verifyButton = panel.querySelector('#verifyResetMfa');
+    const recoverButton = panel.querySelector('#recoverResetMfa');
 
-    // Avoid registering duplicate event listeners.
+    recoverButton.onclick = () => {
+        const params = new URLSearchParams({
+            factorId: factor.id,
+            returnTo: 'reset-password'
+        });
+
+        window.location.href =
+            `mfa-recovery.html?${params.toString()}`;
+    };
+
     verifyButton.onclick = async () => {
         const code = codeInput.value.trim();
 
@@ -147,7 +175,8 @@ async function initialize() {
     form.hidden = true;
 
     try {
-        const { data, error } = await supabase.auth.getSession();
+        const { data, error } =
+            await supabase.auth.getSession();
 
         if (error) throw error;
 
@@ -255,7 +284,6 @@ form.addEventListener('submit', async (event) => {
     button.textContent = 'Updating...';
 
     try {
-        // Always verify current MFA assurance before updating.
         const { data: levelData, error: levelError } =
             await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
 
