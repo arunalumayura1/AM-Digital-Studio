@@ -12,20 +12,28 @@ async function initWelcomeGreeting() {
     if (!welcomeSection || !welcomeTitle || !welcomeMessage) return;
 
     try {
-        const { data: { user }, error } = await supabase.auth.getUser();
+        const { data: { user }, error: authError } =
+            await supabase.auth.getUser();
 
-        if (error || !user) return;
+        if (authError || !user) return;
 
-        const metadata = user.user_metadata || {};
+        // Get the actual name entered on the website
+        const { data: profile, error: profileError } = await supabase
+            .from('profiles')
+            .select('full_name')
+            .eq('id', user.id)
+            .maybeSingle();
+
+        if (profileError) {
+            console.error('Profile name error:', profileError);
+        }
 
         const fullName =
-            metadata.full_name ||
-            metadata.name ||
-            metadata.given_name ||
-            user.email?.split('@')[0] ||
+            profile?.full_name ||
+            user.user_metadata?.full_name ||
+            user.user_metadata?.name ||
+            user.user_metadata?.given_name ||
             'there';
-
-        const firstName = fullName.trim().split(/\s+/)[0];
 
         const hour = new Date().getHours();
 
@@ -39,22 +47,21 @@ async function initWelcomeGreeting() {
             greeting = 'Good Evening';
         }
 
-        const today = new Date();
-
-        const formattedDate = today.toLocaleDateString('en-US', {
-            weekday: 'long',
-            month: 'long',
-            day: 'numeric',
-            year: 'numeric'
-        });
-
-        welcomeTitle.textContent = `${greeting}, ${firstName}! 👋`;
+        welcomeTitle.textContent = `${greeting}, ${fullName}! 👋`;
 
         welcomeMessage.textContent =
             'Welcome back to AM Digital Studio. Ready to create something amazing?';
 
         if (welcomeDate) {
-            welcomeDate.textContent = formattedDate;
+            welcomeDate.textContent = new Date().toLocaleDateString(
+                'en-US',
+                {
+                    weekday: 'long',
+                    month: 'long',
+                    day: 'numeric',
+                    year: 'numeric'
+                }
+            );
         }
 
         welcomeSection.hidden = false;
