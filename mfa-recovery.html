@@ -1,0 +1,148 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1677ff">
+  <title>Recover Authenticator | AM Digital Studio</title>
+  <link rel="stylesheet" href="account.css">
+  <script type="module" src="mfa-recovery.js"></script>
+  <script src="account-theme.js" defer></script>
+  <link rel="icon" type="image/png" href="wdf.png">
+  <style>
+    .mfa-qr-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 22px 0;
+    }
+    .mfa-qr {
+      width: 220px;
+      max-width: 100%;
+      padding: 12px;
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+    }
+    .mfa-secret {
+      display: block;
+      padding: 12px;
+      margin: 12px 0 20px;
+      overflow-wrap: anywhere;
+      background: rgba(128,128,128,.10);
+      border-radius: 10px;
+      font-size: 13px;
+      user-select: all;
+    }
+    .mfa-code {
+      width: 100%;
+      box-sizing: border-box;
+      text-align: center;
+      letter-spacing: 8px;
+      font-size: 23px;
+      font-weight: 700;
+    }
+    .mfa-help {
+      font-size: 13px;
+      line-height: 1.6;
+      opacity: .85;
+    }
+    .mfa-loading {
+      text-align: center;
+      padding: 20px 0;
+    }
+  </style>
+</head>
+<body>
+
+<header class="am-header">
+  <a class="brand" href="index.html">
+    AM <span>Digital Studio</span>
+  </a>
+  <nav class="am-nav">
+    <a href="index.html">Home</a>
+  </nav>
+</header>
+
+<main class="auth-wrap">
+  <section class="auth-card">
+
+    <span class="eyebrow">ACCOUNT SECURITY</span>
+    <h1>Recover Authenticator</h1>
+
+    <p class="muted">
+      Connect a new authenticator app. Your existing authenticator
+      will remain active until the new one has been verified.
+    </p>
+
+    <div id="recoveryNotice" class="notice" hidden></div>
+
+    <div id="recoveryLoading" class="mfa-loading">
+      Preparing a secure replacement...
+    </div>
+
+    <div id="recoveryContent" hidden>
+
+      <h3>Step 1 – Scan the new QR code</h3>
+
+      <p class="mfa-help">
+        Open Google Authenticator, Microsoft Authenticator or
+        another TOTP authenticator app and scan this QR code.
+      </p>
+
+      <div class="mfa-qr-wrap">
+        <img
+          id="recoveryQr"
+          class="mfa-qr"
+          alt="New authenticator QR code"
+        >
+      </div>
+
+      <p class="mfa-help">
+        If you cannot scan it, enter this setup key manually.
+      </p>
+
+      <code id="recoverySecret" class="mfa-secret"></code>
+
+      <div class="field">
+        <label for="recoveryCode">
+          Step 2 – Verify the new authenticator
+        </label>
+
+        <input
+          id="recoveryCode"
+          class="mfa-code"
+          type="text"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          maxlength="6"
+          pattern="[0-9]{6}"
+          placeholder="000000"
+          required
+        >
+      </div>
+
+      <button
+        class="btn full"
+        id="confirmRecoveryButton"
+        type="button"
+      >
+        Verify New Authenticator
+      </button>
+
+      <p class="mfa-help" style="margin-top:16px;">
+        The old authenticator will only be removed after
+        the new authenticator is verified.
+        Do not share the QR code or setup key.
+      </p>
+
+    </div>
+  </section>
+</main>
+
+<footer class="footer-note">
+  © 2026 AM Digital Studio · Sri Lanka
+</footer>
+
+</body>
+</html>
