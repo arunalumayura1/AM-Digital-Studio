@@ -24,7 +24,6 @@ async function initializeVerification() {
 
         if (levelError) throw levelError;
 
-        // Already authenticated with a second factor.
         if (levelData.currentLevel === 'aal2') {
             location.href = 'home.html';
             return;
@@ -46,7 +45,6 @@ async function initializeVerification() {
         const requestedFactorId =
             new URLSearchParams(location.search).get('factorId');
 
-        // Only accept a verified factor belonging to this user.
         const selectedFactor = verifiedFactors.find(
             factor => factor.id === requestedFactorId
         );
@@ -55,6 +53,14 @@ async function initializeVerification() {
             ? selectedFactor.id
             : verifiedFactors[0].id;
 
+        const recoverLink =
+            document.getElementById('recoverMfaLink');
+
+        if (recoverLink) {
+            recoverLink.href =
+                `mfa-recovery.html?factorId=${encodeURIComponent(factorId)}&returnTo=home`;
+        }
+
         ready = true;
         codeInput.focus();
 
@@ -62,7 +68,6 @@ async function initializeVerification() {
         showMessage(notice, error.message, 'error');
     }
 }
-
 
 form.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -131,6 +136,7 @@ form.addEventListener('submit', async (event) => {
 
     } catch (error) {
         showMessage(notice, error.message, 'error');
+
         codeInput.value = '';
         button.disabled = false;
         button.textContent = 'Verify & Continue';
