@@ -12,7 +12,7 @@
 
   <link rel="icon" href="wdf.png">
 
-  <!-- Account Styles -->
+  <!-- Styles -->
   <link rel="stylesheet" href="account.css">
   <link rel="stylesheet" href="auth-experience.css">
 
@@ -26,20 +26,15 @@
 
 <main class="cinema-stage" data-auth-stage>
 
-  <!-- =====================================
-       INTERACTIVE 3D ENVIRONMENT
-  ====================================== -->
+  <!-- NOVA 3D ENVIRONMENT -->
+  <div class="nova-scene">
+    <canvas
+      id="am3d-canvas"
+      aria-label="Interactive 3D AM Digital Studio environment">
+    </canvas>
+  </div>
 
-  <canvas
-    id="am3d-canvas"
-    aria-label="Interactive 3D AM Digital Studio environment">
-  </canvas>
-
-
-  <!-- =====================================
-       HEADER / NAVIGATION
-  ====================================== -->
-
+  <!-- HEADER -->
   <header class="cinema-header">
 
     <a class="cinema-brand" href="index.html">
@@ -58,62 +53,37 @@
 
   </header>
 
+  <!-- INTRO -->
+  <div class="nova-brand-copy">
+    <span class="nova-kicker">
+      AM DIGITAL STUDIO · PRIVATE WORKSPACE
+    </span>
 
-  <!-- =====================================
-       INTRO TEXT
-  ====================================== -->
+    <h2>Ideas become reality.</h2>
 
-  <div class="scene-copy">
-    <span>AM DIGITAL STUDIO · PRIVATE WORKSPACE</span>
-
-    <h2>A brighter way to create.</h2>
-
-    <p>Your creative workspace is waiting.</p>
+    <p>Enter your creative workspace.</p>
   </div>
 
-
-  <!-- =====================================
-       LAMP LIGHT EFFECT
-  ====================================== -->
-
-  <div class="lamp-halo"></div>
-
-
-  <!-- =====================================
-       LAMP GOLDEN CHAIN INTERACTION
-  ====================================== -->
-
+  <!-- NOVA ACTIVATION -->
   <button
-    class="lamp-switch"
+    class="nova-trigger"
     type="button"
     data-lamp-pull
-    aria-label="Pull the golden lamp chain down to illuminate the office">
+    aria-label="Enter AM Digital Studio workspace">
+
+    <span class="nova-trigger-text">
+      ENTER WORKSPACE
+    </span>
+
+    <span class="nova-trigger-arrow">↗</span>
+
   </button>
 
-
-  <!-- Pull Instruction -->
-
-  <div class="lamp-instruction" data-pull-instruction>
-
-    <span class="instruction-title">
-      PULL TO ILLUMINATE
-    </span>
-
-    <span class="instruction-caption">
-      DRAG THE GOLDEN CHAIN DOWN
-    </span>
-
-    <span class="instruction-arrow">
-      ↓
-    </span>
-
+  <div class="nova-instruction" data-pull-instruction>
+    CLICK TO ENTER YOUR WORKSPACE
   </div>
 
-
-  <!-- =====================================
-       LOGIN WINDOW
-  ====================================== -->
-
+  <!-- LOGIN WINDOW -->
   <section
     class="auth-window"
     data-auth-panel
@@ -133,7 +103,6 @@
 
     </div>
 
-
     <div class="window-content">
 
       <span class="window-eyebrow">
@@ -148,9 +117,7 @@
         Sign in to manage your orders, services and creative projects.
       </p>
 
-
-      <!-- Login Notifications -->
-
+      <!-- Notifications -->
       <div
         id="loginNotice"
         class="notice"
@@ -159,16 +126,11 @@
         hidden>
       </div>
 
-
       <!-- Login Form -->
-
       <form id="loginForm">
 
         <div class="field">
-
-          <label for="email">
-            Email address
-          </label>
+          <label for="email">Email address</label>
 
           <input
             id="email"
@@ -176,15 +138,10 @@
             autocomplete="email"
             required
             placeholder="you@example.com">
-
         </div>
 
-
         <div class="field">
-
-          <label for="password">
-            Password
-          </label>
+          <label for="password">Password</label>
 
           <input
             id="password"
@@ -192,9 +149,7 @@
             autocomplete="current-password"
             required
             placeholder="Your password">
-
         </div>
-
 
         <button
           class="btn full window-submit"
@@ -207,24 +162,17 @@
 
       </form>
 
-
       <!-- Forgot Password -->
-
       <p class="forgot-row">
         <a href="#" id="forgotPasswordLink">
           Forgot Password?
         </a>
       </p>
 
-
-      <!-- Social Login Divider -->
-
+      <!-- Social Login -->
       <div class="window-divider">
         <span>OR CONTINUE WITH</span>
       </div>
-
-
-      <!-- Google Login -->
 
       <button
         class="google-signup-btn window-social"
@@ -236,9 +184,6 @@
 
       </button>
 
-
-      <!-- LinkedIn Login -->
-
       <button
         class="linkedin-signup-btn window-social"
         id="linkedinLoginButton"
@@ -249,9 +194,7 @@
 
       </button>
 
-
       <!-- Signup Redirect -->
-
       <p class="window-switch">
         New to AM Digital Studio?
 
@@ -262,9 +205,7 @@
 
     </div>
 
-
-    <!-- Close Login Window -->
-
+    <!-- Close Button -->
     <button
       class="window-close"
       data-close-panel
@@ -277,16 +218,10 @@
 
   </section>
 
-
-  <!-- =====================================
-       FOOTER
-  ====================================== -->
-
+  <!-- FOOTER -->
   <footer class="cinema-footer">
 
-    <span>
-      © 2026 AM DIGITAL STUDIO
-    </span>
+    <span>© 2026 AM DIGITAL STUDIO</span>
 
     <span>
       DESIGNED TO INSPIRE · BUILT TO CREATE
@@ -294,17 +229,13 @@
 
   </footer>
 
-
-  <!-- =====================================
-       CAMERA STATUS
-  ====================================== -->
-
+  <!-- STATUS -->
   <div
     class="camera-status"
     data-camera-status
     aria-live="polite">
 
-    EXPLORING THE CITY
+    NOVA EXPERIENCE
 
   </div>
 
