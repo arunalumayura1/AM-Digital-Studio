@@ -12,7 +12,7 @@
 
   <link rel="icon" href="wdf.png">
 
-  <!-- Account Styles -->
+  <!-- Styles -->
   <link rel="stylesheet" href="account.css">
   <link rel="stylesheet" href="auth-experience.css">
 
@@ -26,21 +26,15 @@
 
 <main class="cinema-stage" data-auth-stage>
 
+  <!-- NOVA 3D ENVIRONMENT -->
+  <div class="nova-scene">
+    <canvas
+      id="am3d-canvas"
+      aria-label="Interactive 3D AM Digital Studio environment">
+    </canvas>
+  </div>
 
-  <!-- =====================================
-       INTERACTIVE 3D ENVIRONMENT
-  ====================================== -->
-
-  <canvas
-    id="am3d-canvas"
-    aria-label="Interactive 3D AM Digital Studio environment">
-  </canvas>
-
-
-  <!-- =====================================
-       HEADER / NAVIGATION
-  ====================================== -->
-
+  <!-- HEADER -->
   <header class="cinema-header">
 
     <a class="cinema-brand" href="index.html">
@@ -59,71 +53,43 @@
 
   </header>
 
+  <!-- INTRO -->
+  <div class="nova-brand-copy">
 
-  <!-- =====================================
-       INTRO TEXT
-  ====================================== -->
+    <span class="nova-kicker">
+      AM DIGITAL STUDIO · PRIVATE WORKSPACE
+    </span>
 
-  <div class="scene-copy">
+    <h2>Ideas become reality.</h2>
 
-    <span>AM DIGITAL STUDIO · PRIVATE WORKSPACE</span>
-
-    <h2>A brighter way to create.</h2>
-
-    <p>Your creative workspace is waiting.</p>
+    <p>Start your creative journey.</p>
 
   </div>
 
-
-  <!-- =====================================
-       LAMP LIGHT EFFECT
-  ====================================== -->
-
-  <div class="lamp-halo"></div>
-
-
-  <!-- =====================================
-       LAMP GOLDEN CHAIN INTERACTION
-  ====================================== -->
-
+  <!-- NOVA ACTIVATION -->
   <button
-    class="lamp-switch"
+    class="nova-trigger"
     type="button"
     data-lamp-pull
-    aria-label="Pull the golden lamp chain down to illuminate the office">
+    aria-label="Enter AM Digital Studio workspace">
+
+    <span class="nova-trigger-text">
+      ENTER WORKSPACE
+    </span>
+
+    <span class="nova-trigger-arrow">↗</span>
+
   </button>
 
-
-  <!-- Pull Instruction -->
-
-  <div class="lamp-instruction" data-pull-instruction>
-
-    <span class="instruction-title">
-      PULL TO ILLUMINATE
-    </span>
-
-    <span class="instruction-caption">
-      DRAG THE GOLDEN CHAIN DOWN
-    </span>
-
-    <span class="instruction-arrow">
-      ↓
-    </span>
-
+  <div class="nova-instruction" data-pull-instruction>
+    CLICK TO ENTER YOUR WORKSPACE
   </div>
 
-
-  <!-- =====================================
-       SIGN UP WINDOW
-  ====================================== -->
-
+  <!-- SIGNUP WINDOW -->
   <section
     class="auth-window signup-window"
     data-auth-panel
     aria-hidden="true">
-
-
-    <!-- Window Header -->
 
     <div class="window-topbar">
 
@@ -139,9 +105,6 @@
 
     </div>
 
-
-    <!-- Window Content -->
-
     <div class="window-content">
 
       <span class="window-eyebrow">
@@ -156,9 +119,7 @@
         Join AM Digital Studio and manage your orders and projects.
       </p>
 
-
-      <!-- Signup Notifications -->
-
+      <!-- Notifications -->
       <div
         id="signupNotice"
         class="notice"
@@ -167,16 +128,11 @@
         hidden>
       </div>
 
-
       <!-- Signup Form -->
-
       <form id="signupForm">
 
         <div class="field">
-
-          <label for="fullName">
-            Full name
-          </label>
+          <label for="fullName">Full name</label>
 
           <input
             id="fullName"
@@ -185,15 +141,10 @@
             maxlength="100"
             required
             placeholder="Your full name">
-
         </div>
 
-
         <div class="field">
-
-          <label for="email">
-            Email address
-          </label>
+          <label for="email">Email address</label>
 
           <input
             id="email"
@@ -201,15 +152,10 @@
             autocomplete="email"
             required
             placeholder="you@example.com">
-
         </div>
 
-
         <div class="field">
-
-          <label for="password">
-            Password
-          </label>
+          <label for="password">Password</label>
 
           <input
             id="password"
@@ -218,15 +164,10 @@
             minlength="8"
             required
             placeholder="At least 8 characters">
-
         </div>
 
-
         <div class="field">
-
-          <label for="confirmPassword">
-            Confirm password
-          </label>
+          <label for="confirmPassword">Confirm password</label>
 
           <input
             id="confirmPassword"
@@ -235,11 +176,7 @@
             minlength="8"
             required
             placeholder="Repeat your password">
-
         </div>
-
-
-        <!-- Create Account Button -->
 
         <button
           class="btn full window-submit"
@@ -252,15 +189,10 @@
 
       </form>
 
-
-      <!-- Social Login Divider -->
-
+      <!-- Social Signup -->
       <div class="window-divider">
         <span>OR CONTINUE WITH</span>
       </div>
-
-
-      <!-- Google Signup -->
 
       <button
         class="google-signup-btn window-social"
@@ -272,9 +204,6 @@
 
       </button>
 
-
-      <!-- LinkedIn Signup -->
-
       <button
         class="linkedin-signup-btn window-social"
         id="linkedinSignupButton"
@@ -285,24 +214,18 @@
 
       </button>
 
-
       <!-- Login Redirect -->
-
       <p class="window-switch">
-
         Already registered?
 
         <a href="login.html">
           Sign in
         </a>
-
       </p>
 
     </div>
 
-
-    <!-- Close Signup Window -->
-
+    <!-- Close Button -->
     <button
       class="window-close"
       data-close-panel
@@ -315,16 +238,10 @@
 
   </section>
 
-
-  <!-- =====================================
-       FOOTER
-  ====================================== -->
-
+  <!-- FOOTER -->
   <footer class="cinema-footer">
 
-    <span>
-      © 2026 AM DIGITAL STUDIO
-    </span>
+    <span>© 2026 AM DIGITAL STUDIO</span>
 
     <span>
       DESIGNED TO INSPIRE · BUILT TO CREATE
@@ -332,17 +249,13 @@
 
   </footer>
 
-
-  <!-- =====================================
-       CAMERA STATUS
-  ====================================== -->
-
+  <!-- STATUS -->
   <div
     class="camera-status"
     data-camera-status
     aria-live="polite">
 
-    EXPLORING THE CITY
+    NOVA EXPERIENCE
 
   </div>
 
