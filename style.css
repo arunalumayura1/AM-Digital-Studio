@@ -7431,3 +7431,41 @@ body.welcome-page .welcome-logo-visual .orbit-c {
     }
 }
 
+
+/* ==========================================
+   AM DIGITAL STUDIO — 3D ROTATING LOGO
+========================================== */
+
+body.welcome-page .welcome-logo-center {
+    perspective: 1000px;
+    transform-style: preserve-3d;
+}
+
+body.welcome-page .welcome-logo-center img {
+    transform-style: preserve-3d;
+    animation: amLogo3DRotate 9s linear infinite;
+    will-change: transform;
+}
+
+/* Smooth 3D rotation */
+@keyframes amLogo3DRotate {
+    0% {
+        transform: rotateY(0deg) rotateX(0deg);
+    }
+
+    25% {
+        transform: rotateY(90deg) rotateX(8deg);
+    }
+
+    50% {
+        transform: rotateY(180deg) rotateX(0deg);
+    }
+
+    75% {
+        transform: rotateY(270deg) rotateX(-8deg);
+    }
+
+    100% {
+        transform: rotateY(360deg) rotateX(0deg);
+    }
+}
