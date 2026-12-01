@@ -7246,3 +7246,188 @@ body.welcome-page .welcome-tagline {
         margin-top: 28px;
     }
 }
+
+/* ==========================================
+   AM DIGITAL STUDIO — ROTATING LOGO
+========================================== */
+
+/* Hide old floating service and tool cards */
+body.welcome-page .welcome-float-card {
+    display: none !important;
+}
+
+/* Main logo area */
+body.welcome-page .welcome-logo-visual {
+    min-height: 490px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: visible;
+}
+
+/* Soft magical glow behind logo */
+body.welcome-page .welcome-logo-visual .welcome-energy {
+    width: 240px;
+    height: 240px;
+    position: absolute;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #258aff, #a64dff, #24e5ff);
+    filter: blur(85px);
+    opacity: .38;
+    animation: logoGlowPulse 5s ease-in-out infinite;
+}
+
+@keyframes logoGlowPulse {
+    0%, 100% {
+        transform: scale(.85);
+        opacity: .25;
+    }
+    50% {
+        transform: scale(1.2);
+        opacity: .48;
+    }
+}
+
+/* Outer rotating ring */
+body.welcome-page .logo-rotation-ring {
+    width: 350px;
+    height: 350px;
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(84,232,255,.5);
+    border-left-color: transparent;
+    border-right-color: rgba(167,122,255,.7);
+    box-shadow:
+        0 0 18px rgba(84,232,255,.12),
+        inset 0 0 18px rgba(167,122,255,.08);
+    animation: logoRingRotate 12s linear infinite;
+}
+
+/* Second rotating ring */
+body.welcome-page .logo-inner-ring {
+    width: 295px;
+    height: 295px;
+    position: absolute;
+    border-radius: 50%;
+    border: 1px dashed rgba(255,255,255,.32);
+    animation: logoRingRotate 22s linear infinite reverse;
+}
+
+@keyframes logoRingRotate {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Small glowing particle on ring */
+body.welcome-page .logo-orbit-dot {
+    position: absolute;
+    width: 11px;
+    height: 11px;
+    top: 22px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: #75edff;
+    box-shadow:
+        0 0 10px #75edff,
+        0 0 25px #75edff,
+        0 0 45px #a77aff;
+}
+
+/* Logo itself */
+body.welcome-page .welcome-logo-center {
+    width: 185px;
+    height: 185px;
+    position: relative;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: radial-gradient(
+        circle,
+        rgba(255,255,255,.12),
+        rgba(15,25,58,.75) 70%
+    );
+    border: 1px solid rgba(130,220,255,.4);
+    box-shadow:
+        0 0 30px rgba(54,228,255,.2),
+        0 0 75px rgba(122,95,255,.2),
+        inset 0 0 30px rgba(84,151,255,.12);
+    animation: logoFloat 6s ease-in-out infinite;
+}
+
+body.welcome-page .welcome-logo-center img {
+    width: 72%;
+    height: 72%;
+    object-fit: contain;
+    display: block;
+    opacity: 1 !important;
+    visibility: visible !important;
+    filter: drop-shadow(0 0 16px rgba(84,232,255,.3));
+}
+
+@keyframes logoFloat {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-9px);
+    }
+}
+
+/* Keep decorative orbits behind logo */
+body.welcome-page .welcome-logo-visual .orbit-a {
+    width: 410px;
+    height: 410px;
+}
+
+body.welcome-page .welcome-logo-visual .orbit-b {
+    width: 465px;
+    height: 465px;
+}
+
+body.welcome-page .welcome-logo-visual .orbit-c {
+    width: 510px;
+    height: 510px;
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+    body.welcome-page .welcome-logo-visual {
+        min-height: 370px;
+    }
+
+    body.welcome-page .welcome-logo-center {
+        width: 145px;
+        height: 145px;
+    }
+
+    body.welcome-page .logo-rotation-ring {
+        width: 270px;
+        height: 270px;
+    }
+
+    body.welcome-page .logo-inner-ring {
+        width: 225px;
+        height: 225px;
+    }
+
+    body.welcome-page .welcome-logo-visual .orbit-a {
+        width: 310px;
+        height: 310px;
+    }
+
+    body.welcome-page .welcome-logo-visual .orbit-b {
+        width: 340px;
+        height: 340px;
+    }
+
+    body.welcome-page .welcome-logo-visual .orbit-c {
+        width: 360px;
+        height: 360px;
+    }
+}
+
