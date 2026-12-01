@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,27 +6,42 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#071326">
 
+  <meta name="description" content="Sign in to your AM Digital Studio account and manage your creative projects.">
+
   <title>Login | AM Digital Studio</title>
 
   <link rel="icon" href="wdf.png">
+
+  <!-- Account Styles -->
   <link rel="stylesheet" href="account.css">
   <link rel="stylesheet" href="auth-experience.css">
 
+  <!-- Authentication Scripts -->
   <script type="module" src="login.js"></script>
   <script src="account-theme.js" defer></script>
-  <script src="auth-experience.js" defer></script>
+  <script type="module" src="auth-experience.js"></script>
 </head>
 
 <body class="am-cinematic-auth" data-auth-mode="login">
 
 <main class="cinema-stage" data-auth-stage>
 
-  <div class="scene scene-city"></div>
-  <div class="scene scene-building"></div>
-  <div class="scene scene-office"></div>
-  <div class="scene-shade"></div>
+  <!-- =====================================
+       INTERACTIVE 3D ENVIRONMENT
+  ====================================== -->
+
+  <canvas
+    id="am3d-canvas"
+    aria-label="Interactive 3D AM Digital Studio environment">
+  </canvas>
+
+
+  <!-- =====================================
+       HEADER / NAVIGATION
+  ====================================== -->
 
   <header class="cinema-header">
+
     <a class="cinema-brand" href="index.html">
       <span class="brand-mark">AM</span>
       <span>Digital <b>Studio</b></span>
@@ -34,108 +50,265 @@
     <nav class="cinema-nav">
       <a href="index.html">Home</a>
       <a href="tracking.html">Track Order</a>
-      <button id="accountThemeToggle" type="button">☾ Theme</button>
+
+      <button id="accountThemeToggle" type="button">
+        ☾ Theme
+      </button>
     </nav>
+
   </header>
+
+
+  <!-- =====================================
+       INTRO TEXT
+  ====================================== -->
 
   <div class="scene-copy">
     <span>AM DIGITAL STUDIO · PRIVATE WORKSPACE</span>
+
     <h2>A brighter way to create.</h2>
+
     <p>Your creative workspace is waiting.</p>
   </div>
 
-  <!-- LAMP LIGHT -->
+
+  <!-- =====================================
+       LAMP LIGHT EFFECT
+  ====================================== -->
+
   <div class="lamp-halo"></div>
 
-  <!-- CORDLESS LAMP SWITCH: INVISIBLE DRAG AREA -->
-  <button class="lamp-switch" type="button"
+
+  <!-- =====================================
+       LAMP GOLDEN CHAIN INTERACTION
+  ====================================== -->
+
+  <button
+    class="lamp-switch"
+    type="button"
     data-lamp-pull
-    aria-label="Pull the lamp switch down to illuminate the office">
+    aria-label="Pull the golden lamp chain down to illuminate the office">
   </button>
 
+
+  <!-- Pull Instruction -->
+
   <div class="lamp-instruction" data-pull-instruction>
-    <span class="instruction-title">PULL TO ILLUMINATE</span>
-    <span class="instruction-caption">DRAG THE LAMP SWITCH DOWN</span>
-    <span class="instruction-arrow">↓</span>
+
+    <span class="instruction-title">
+      PULL TO ILLUMINATE
+    </span>
+
+    <span class="instruction-caption">
+      DRAG THE GOLDEN CHAIN DOWN
+    </span>
+
+    <span class="instruction-arrow">
+      ↓
+    </span>
+
   </div>
 
-  <!-- LOGIN WINDOW -->
-  <section class="auth-window" data-auth-panel aria-hidden="true">
+
+  <!-- =====================================
+       LOGIN WINDOW
+  ====================================== -->
+
+  <section
+    class="auth-window"
+    data-auth-panel
+    aria-hidden="true">
 
     <div class="window-topbar">
+
       <div class="window-brand">
         <span class="window-brand-mark">AM</span>
         AM Digital Studio
       </div>
-      <span class="window-secure"><i></i> SECURE ACCESS</span>
+
+      <span class="window-secure">
+        <i></i>
+        SECURE ACCESS
+      </span>
+
     </div>
 
+
     <div class="window-content">
-      <span class="window-eyebrow">CUSTOMER PORTAL</span>
-      <h1>Welcome back<span>.</span></h1>
+
+      <span class="window-eyebrow">
+        CUSTOMER PORTAL
+      </span>
+
+      <h1>
+        Welcome back<span>.</span>
+      </h1>
+
       <p class="window-description">
         Sign in to manage your orders, services and creative projects.
       </p>
 
-      <div id="loginNotice" class="notice" hidden></div>
+
+      <!-- Login Notifications -->
+
+      <div
+        id="loginNotice"
+        class="notice"
+        role="status"
+        aria-live="polite"
+        hidden>
+      </div>
+
+
+      <!-- Login Form -->
 
       <form id="loginForm">
-        <div class="field">
-          <label for="email">Email address</label>
-          <input id="email" type="email" autocomplete="email"
-            required placeholder="you@example.com">
-        </div>
 
         <div class="field">
-          <label for="password">Password</label>
-          <input id="password" type="password"
-            autocomplete="current-password" required
+
+          <label for="email">
+            Email address
+          </label>
+
+          <input
+            id="email"
+            type="email"
+            autocomplete="email"
+            required
+            placeholder="you@example.com">
+
+        </div>
+
+
+        <div class="field">
+
+          <label for="password">
+            Password
+          </label>
+
+          <input
+            id="password"
+            type="password"
+            autocomplete="current-password"
+            required
             placeholder="Your password">
+
         </div>
 
-        <button class="btn full window-submit"
-          id="loginButton" type="submit">
+
+        <button
+          class="btn full window-submit"
+          id="loginButton"
+          type="submit">
+
           Sign In <span>→</span>
+
         </button>
+
       </form>
 
+
+      <!-- Forgot Password -->
+
       <p class="forgot-row">
-        <a href="#" id="forgotPasswordLink">Forgot Password?</a>
+        <a href="#" id="forgotPasswordLink">
+          Forgot Password?
+        </a>
       </p>
 
-      <div class="window-divider"><span>OR CONTINUE WITH</span></div>
 
-      <button class="google-signup-btn window-social"
-        id="googleLoginButton" type="button">
+      <!-- Social Login Divider -->
+
+      <div class="window-divider">
+        <span>OR CONTINUE WITH</span>
+      </div>
+
+
+      <!-- Google Login -->
+
+      <button
+        class="google-signup-btn window-social"
+        id="googleLoginButton"
+        type="button">
+
         <b class="social-google">G</b>
         Continue with Google
+
       </button>
 
-      <button class="linkedin-signup-btn window-social"
-        id="linkedinLoginButton" type="button">
+
+      <!-- LinkedIn Login -->
+
+      <button
+        class="linkedin-signup-btn window-social"
+        id="linkedinLoginButton"
+        type="button">
+
         <b class="social-linkedin">in</b>
         Continue with LinkedIn
+
       </button>
+
+
+      <!-- Signup Redirect -->
 
       <p class="window-switch">
         New to AM Digital Studio?
-        <a href="signup.html">Create an account</a>
+
+        <a href="signup.html">
+          Create an account
+        </a>
       </p>
+
     </div>
 
-    <button class="window-close" data-close-panel
-      type="button" aria-label="Close login window">×</button>
+
+    <!-- Close Login Window -->
+
+    <button
+      class="window-close"
+      data-close-panel
+      type="button"
+      aria-label="Close login window">
+
+      ×
+
+    </button>
+
   </section>
 
+
+  <!-- =====================================
+       FOOTER
+  ====================================== -->
+
   <footer class="cinema-footer">
-    <span>© 2026 AM DIGITAL STUDIO</span>
-    <span>DESIGNED TO INSPIRE · BUILT TO CREATE</span>
+
+    <span>
+      © 2026 AM DIGITAL STUDIO
+    </span>
+
+    <span>
+      DESIGNED TO INSPIRE · BUILT TO CREATE
+    </span>
+
   </footer>
 
-  <div class="camera-status" data-camera-status aria-live="polite">
+
+  <!-- =====================================
+       CAMERA STATUS
+  ====================================== -->
+
+  <div
+    class="camera-status"
+    data-camera-status
+    aria-live="polite">
+
     EXPLORING THE CITY
+
   </div>
 
 </main>
+
 </body>
 </html>
