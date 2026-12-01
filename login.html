@@ -1,0 +1,81 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1677ff">
+  <title>Login | AM Digital Studio</title>
+  <link rel="stylesheet" href="account.css">
+  <script type="module" src="login.js"></script>
+  <script src="account-theme.js" defer></script>
+  <link rel="icon" type="image/png" href="wdf.png">
+</head>
+<body>
+  <header class="am-header">
+    <a class="brand" href="index.html">AM <span>Digital Studio</span></a>
+    <nav class="am-nav">
+      <a href="index.html">Home</a>
+      <a href="tracking.html">Track Order</a>
+      <a href="signup.html">Create Account</a>
+      <button id="accountThemeToggle" class="theme-toggle" type="button">☾ Dark Mode</button>
+    </nav>
+  </header>
+
+  <main class="auth-wrap">
+    <section class="auth-card">
+      <span class="eyebrow">CUSTOMER PORTAL</span>
+      <h1>Welcome back</h1>
+      <p class="muted">Sign in to view and manage your AM Digital Studio orders.</p>
+
+      <div id="loginNotice" class="notice" hidden></div>
+
+      <form id="loginForm">
+        <div class="field">
+          <label for="email">Email address</label>
+          <input id="email" type="email" autocomplete="email" required placeholder="you@example.com">
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" type="password" autocomplete="current-password" required minlength="6" placeholder="Your password">
+        </div>
+
+        <button class="btn full" id="loginButton" type="submit">Sign In</button>
+      </form>
+
+      <p class="auth-foot forgot-password">
+        <a href="#" id="forgotPasswordLink">Forgot Password?</a>
+      </p>
+
+      <div class="auth-divider"><span>OR</span></div>
+
+      <!-- Google Login -->
+      <button class="google-signup-btn" id="googleLoginButton" type="button">
+        <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.62 17.74 9.5 24 9.5z"/>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.88c-.58 2.96-2.25 5.47-4.73 7.16l7.63 5.91c4.45-4.1 7.2-10.15 7.2-17.54z"/>
+          <path fill="#FBBC05" d="M10.54 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.28-3.12.78-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.53 2.56 10.78l7.98-6.19z"/>
+          <path fill="#34A853" d="M24 48c6.47 0 11.91-2.13 15.88-5.91l-7.63-5.91c-2.12 1.43-4.84 2.27-8.25 2.27-6.26 0-11.57-4.12-13.46-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+        </svg>
+        <span>Continue with Google</span>
+      </button>
+
+      <!-- LinkedIn Login -->
+      <button class="linkedin-signup-btn" id="linkedinLoginButton" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#0A66C2" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.35V9h3.414v1.561h.049c.476-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.124 2.062 2.062 0 0 1 0 4.124zM7.119 20.452H3.554V9h3.565v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+        </svg>
+        <span>Continue with LinkedIn</span>
+      </button>
+
+      <p class="auth-foot">
+        New to AM Digital Studio?
+        <a href="signup.html">Create an account</a>
+      </p>
+    </section>
+  </main>
+
+  <footer class="footer-note">© 2026 AM Digital Studio · Sri Lanka</footer>
+</body>
+</html>
