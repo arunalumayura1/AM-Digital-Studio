@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,27 +6,43 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#071326">
 
+  <meta name="description" content="Create your AM Digital Studio account and manage your creative projects.">
+
   <title>Create Account | AM Digital Studio</title>
 
   <link rel="icon" href="wdf.png">
+
+  <!-- Account Styles -->
   <link rel="stylesheet" href="account.css">
   <link rel="stylesheet" href="auth-experience.css">
 
+  <!-- Authentication Scripts -->
   <script type="module" src="signup.js"></script>
   <script src="account-theme.js" defer></script>
-  <script src="auth-experience.js" defer></script>
+  <script type="module" src="auth-experience.js"></script>
 </head>
 
 <body class="am-cinematic-auth" data-auth-mode="signup">
 
 <main class="cinema-stage" data-auth-stage>
 
-  <div class="scene scene-city"></div>
-  <div class="scene scene-building"></div>
-  <div class="scene scene-office"></div>
-  <div class="scene-shade"></div>
+
+  <!-- =====================================
+       INTERACTIVE 3D ENVIRONMENT
+  ====================================== -->
+
+  <canvas
+    id="am3d-canvas"
+    aria-label="Interactive 3D AM Digital Studio environment">
+  </canvas>
+
+
+  <!-- =====================================
+       HEADER / NAVIGATION
+  ====================================== -->
 
   <header class="cinema-header">
+
     <a class="cinema-brand" href="index.html">
       <span class="brand-mark">AM</span>
       <span>Digital <b>Studio</b></span>
@@ -34,117 +51,302 @@
     <nav class="cinema-nav">
       <a href="index.html">Home</a>
       <a href="tracking.html">Track Order</a>
-      <button id="accountThemeToggle" type="button">☾ Theme</button>
+
+      <button id="accountThemeToggle" type="button">
+        ☾ Theme
+      </button>
     </nav>
+
   </header>
 
+
+  <!-- =====================================
+       INTRO TEXT
+  ====================================== -->
+
   <div class="scene-copy">
+
     <span>AM DIGITAL STUDIO · PRIVATE WORKSPACE</span>
+
     <h2>A brighter way to create.</h2>
+
     <p>Your creative workspace is waiting.</p>
+
   </div>
+
+
+  <!-- =====================================
+       LAMP LIGHT EFFECT
+  ====================================== -->
 
   <div class="lamp-halo"></div>
 
-  <!-- INVISIBLE LAMP SWITCH -->
-  <button class="lamp-switch" type="button"
+
+  <!-- =====================================
+       LAMP GOLDEN CHAIN INTERACTION
+  ====================================== -->
+
+  <button
+    class="lamp-switch"
+    type="button"
     data-lamp-pull
-    aria-label="Pull the lamp switch down to illuminate the office">
+    aria-label="Pull the golden lamp chain down to illuminate the office">
   </button>
 
+
+  <!-- Pull Instruction -->
+
   <div class="lamp-instruction" data-pull-instruction>
-    <span class="instruction-title">PULL TO ILLUMINATE</span>
-    <span class="instruction-caption">DRAG THE LAMP SWITCH DOWN</span>
-    <span class="instruction-arrow">↓</span>
+
+    <span class="instruction-title">
+      PULL TO ILLUMINATE
+    </span>
+
+    <span class="instruction-caption">
+      DRAG THE GOLDEN CHAIN DOWN
+    </span>
+
+    <span class="instruction-arrow">
+      ↓
+    </span>
+
   </div>
 
-  <!-- SIGN UP WINDOW -->
-  <section class="auth-window signup-window"
-    data-auth-panel aria-hidden="true">
+
+  <!-- =====================================
+       SIGN UP WINDOW
+  ====================================== -->
+
+  <section
+    class="auth-window signup-window"
+    data-auth-panel
+    aria-hidden="true">
+
+
+    <!-- Window Header -->
 
     <div class="window-topbar">
+
       <div class="window-brand">
         <span class="window-brand-mark">AM</span>
         AM Digital Studio
       </div>
-      <span class="window-secure"><i></i> SECURE REGISTRATION</span>
+
+      <span class="window-secure">
+        <i></i>
+        SECURE REGISTRATION
+      </span>
+
     </div>
 
+
+    <!-- Window Content -->
+
     <div class="window-content">
-      <span class="window-eyebrow">JOIN THE STUDIO</span>
-      <h1>Create your account<span>.</span></h1>
+
+      <span class="window-eyebrow">
+        JOIN THE STUDIO
+      </span>
+
+      <h1>
+        Create your account<span>.</span>
+      </h1>
+
       <p class="window-description">
         Join AM Digital Studio and manage your orders and projects.
       </p>
 
-      <div id="signupNotice" class="notice" hidden></div>
+
+      <!-- Signup Notifications -->
+
+      <div
+        id="signupNotice"
+        class="notice"
+        role="status"
+        aria-live="polite"
+        hidden>
+      </div>
+
+
+      <!-- Signup Form -->
 
       <form id="signupForm">
-        <div class="field">
-          <label for="fullName">Full name</label>
-          <input id="fullName" type="text" autocomplete="name"
-            maxlength="100" required placeholder="Your full name">
-        </div>
 
         <div class="field">
-          <label for="email">Email address</label>
-          <input id="email" type="email" autocomplete="email"
-            required placeholder="you@example.com">
+
+          <label for="fullName">
+            Full name
+          </label>
+
+          <input
+            id="fullName"
+            type="text"
+            autocomplete="name"
+            maxlength="100"
+            required
+            placeholder="Your full name">
+
         </div>
+
 
         <div class="field">
-          <label for="password">Password</label>
-          <input id="password" type="password"
-            autocomplete="new-password" minlength="8"
-            required placeholder="At least 8 characters">
+
+          <label for="email">
+            Email address
+          </label>
+
+          <input
+            id="email"
+            type="email"
+            autocomplete="email"
+            required
+            placeholder="you@example.com">
+
         </div>
+
 
         <div class="field">
-          <label for="confirmPassword">Confirm password</label>
-          <input id="confirmPassword" type="password"
-            autocomplete="new-password" minlength="8"
-            required placeholder="Repeat your password">
+
+          <label for="password">
+            Password
+          </label>
+
+          <input
+            id="password"
+            type="password"
+            autocomplete="new-password"
+            minlength="8"
+            required
+            placeholder="At least 8 characters">
+
         </div>
 
-        <button class="btn full window-submit"
-          id="signupButton" type="submit">
+
+        <div class="field">
+
+          <label for="confirmPassword">
+            Confirm password
+          </label>
+
+          <input
+            id="confirmPassword"
+            type="password"
+            autocomplete="new-password"
+            minlength="8"
+            required
+            placeholder="Repeat your password">
+
+        </div>
+
+
+        <!-- Create Account Button -->
+
+        <button
+          class="btn full window-submit"
+          id="signupButton"
+          type="submit">
+
           Create Account <span>→</span>
+
         </button>
+
       </form>
 
-      <div class="window-divider"><span>OR CONTINUE WITH</span></div>
 
-      <button class="google-signup-btn window-social"
-        id="googleSignupButton" type="button">
+      <!-- Social Login Divider -->
+
+      <div class="window-divider">
+        <span>OR CONTINUE WITH</span>
+      </div>
+
+
+      <!-- Google Signup -->
+
+      <button
+        class="google-signup-btn window-social"
+        id="googleSignupButton"
+        type="button">
+
         <b class="social-google">G</b>
         Continue with Google
+
       </button>
 
-      <button class="linkedin-signup-btn window-social"
-        id="linkedinSignupButton" type="button">
+
+      <!-- LinkedIn Signup -->
+
+      <button
+        class="linkedin-signup-btn window-social"
+        id="linkedinSignupButton"
+        type="button">
+
         <b class="social-linkedin">in</b>
         Continue with LinkedIn
+
       </button>
 
+
+      <!-- Login Redirect -->
+
       <p class="window-switch">
+
         Already registered?
-        <a href="login.html">Sign in</a>
+
+        <a href="login.html">
+          Sign in
+        </a>
+
       </p>
+
     </div>
 
-    <button class="window-close" data-close-panel
-      type="button" aria-label="Close sign up window">×</button>
+
+    <!-- Close Signup Window -->
+
+    <button
+      class="window-close"
+      data-close-panel
+      type="button"
+      aria-label="Close sign up window">
+
+      ×
+
+    </button>
+
   </section>
 
+
+  <!-- =====================================
+       FOOTER
+  ====================================== -->
+
   <footer class="cinema-footer">
-    <span>© 2026 AM DIGITAL STUDIO</span>
-    <span>DESIGNED TO INSPIRE · BUILT TO CREATE</span>
+
+    <span>
+      © 2026 AM DIGITAL STUDIO
+    </span>
+
+    <span>
+      DESIGNED TO INSPIRE · BUILT TO CREATE
+    </span>
+
   </footer>
 
-  <div class="camera-status" data-camera-status aria-live="polite">
+
+  <!-- =====================================
+       CAMERA STATUS
+  ====================================== -->
+
+  <div
+    class="camera-status"
+    data-camera-status
+    aria-live="polite">
+
     EXPLORING THE CITY
+
   </div>
 
 </main>
+
 </body>
 </html>
