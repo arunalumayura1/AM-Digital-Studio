@@ -7185,3 +7185,64 @@ body.welcome-page .welcome-footer {
         scroll-behavior: auto !important;
     }
 }
+
+/* ==========================================
+   WELCOME PAGE — FINAL CENTER ALIGNMENT
+========================================== */
+
+/* Remove the three feature cards */
+body.welcome-page .welcome-features {
+    display: none !important;
+}
+
+/* Remove the bottom footer */
+body.welcome-page .welcome-footer {
+    display: none !important;
+}
+
+/* Center the action buttons */
+body.welcome-page .welcome-actions {
+    width: 100%;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap;
+    justify-content: center !important;
+    align-items: center;
+    gap: 14px;
+    margin-top: 32px;
+}
+
+/* Keep both buttons equal and aligned */
+body.welcome-page .welcome-primary,
+body.welcome-page .welcome-secondary {
+    width: auto;
+    min-width: 155px;
+    justify-content: center;
+}
+
+/* Center the tagline */
+body.welcome-page .welcome-tagline {
+    width: 100%;
+    justify-content: center !important;
+    text-align: center;
+    margin: 35px auto 0;
+}
+
+/* Keep buttons centered on mobile too */
+@media (max-width: 600px) {
+    body.welcome-page .welcome-actions {
+        justify-content: center !important;
+        flex-direction: row !important;
+        gap: 10px;
+    }
+
+    body.welcome-page .welcome-primary,
+    body.welcome-page .welcome-secondary {
+        min-width: 140px;
+    }
+
+    body.welcome-page .welcome-tagline {
+        justify-content: center !important;
+        margin-top: 28px;
+    }
+}
