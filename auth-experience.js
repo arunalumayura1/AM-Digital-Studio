@@ -1,3 +1,4 @@
+
 import * as THREE from
   'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 
@@ -5,32 +6,45 @@ import * as THREE from
   const canvas = document.getElementById('am3d-canvas');
   const stage = document.querySelector('[data-auth-stage]');
   const panel = document.querySelector('[data-auth-panel]');
+  const trigger = document.querySelector('.nova-trigger');
   const pullHint = document.querySelector('[data-pull-instruction]');
   const closeButton = document.querySelector('[data-close-panel]');
+  const status = document.querySelector('[data-camera-status]');
 
-  if (!canvas || !stage || !panel) return;
+  if (!canvas || !stage || !panel || !trigger) return;
 
   // ------------------------------------
   // 1. THREE.JS CORE
   // ------------------------------------
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x061323);
-  scene.fog = new THREE.FogExp2(0x061323, 0.0018);
+  scene.background = new THREE.Color(0x050d19);
+  scene.fog = new THREE.FogExp2(0x050d19, 0.035);
 
   const camera = new THREE.PerspectiveCamera(
-    48,
+    45,
     window.innerWidth / window.innerHeight,
     0.1,
-    1000
+    100
   );
 
-  const renderer = new THREE.WebGLRenderer({
-    canvas,
-    antialias: true,
-    alpha: false,
-    powerPreference: 'high-performance'
-  });
+  camera.position.set(0, 0, 9);
+  camera.lookAt(0, 0, 0);
+
+  let renderer;
+
+  try {
+    renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      alpha: false,
+      powerPreference: 'high-performance'
+    });
+  } catch (error) {
+    console.error('AM 3D renderer could not initialize:', error);
+    if (status) status.textContent = '3D EXPERIENCE UNAVAILABLE';
+    return;
+  }
 
   renderer.setPixelRatio(
     Math.min(window.devicePixelRatio || 1, 1.5)
@@ -41,812 +55,282 @@ import * as THREE from
     window.innerHeight
   );
 
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.15;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.25;
 
   // ------------------------------------
-  // 2. MATERIALS
-  // ------------------------------------
-
-  const mat = (color, roughness = 0.5, metalness = 0.1) =>
-    new THREE.MeshStandardMaterial({
-      color,
-      roughness,
-      metalness
-    });
-
-  const materials = {
-    building: mat(0x101f32, 0.28, 0.65),
-    glass: new THREE.MeshPhysicalMaterial({
-      color: 0x173a56,
-      metalness: 0.35,
-      roughness: 0.16,
-      transparent: true,
-      opacity: 0.72,
-      transmission: 0.12,
-      thickness: 0.4
-    }),
-    darkGlass: mat(0x07192c, 0.15, 0.55),
-    metal: mat(0x303d4a, 0.25, 0.8),
-    gold: mat(0xd49a45, 0.25, 0.7),
-    wood: mat(0x39271c, 0.38, 0.2),
-    black: mat(0x101820, 0.3, 0.5),
-    white: mat(0xe5e9ee, 0.45, 0.1),
-    blue: new THREE.MeshStandardMaterial({
-      color: 0x1677ff,
-      emissive: 0x0868ff,
-      emissiveIntensity: 1.5
-    }),
-    warm: new THREE.MeshStandardMaterial({
-      color: 0xffd28a,
-      emissive: 0xffa83b,
-      emissiveIntensity: 2.2
-    })
-  };
-
-  // ------------------------------------
-  // 3. LIGHTING
+  // 2. LIGHTING
   // ------------------------------------
 
   scene.add(
-    new THREE.HemisphereLight(
-      0x9ccaff,
-      0x101725,
-      1.6
-    )
+    new THREE.AmbientLight(0x8bbdff, 1.2)
   );
 
-  const moon = new THREE.DirectionalLight(
-    0x8bbcff,
-    2.2
+  const keyLight = new THREE.PointLight(
+    0x168bff,
+    45,
+    18
   );
 
-  moon.position.set(-40, 70, 50);
-  moon.castShadow = true;
-  moon.shadow.mapSize.set(1024, 1024);
+  keyLight.position.set(-3, 3, 5);
+  scene.add(keyLight);
 
-  scene.add(moon);
-
-  const cityGlow = new THREE.PointLight(
-    0x1677ff,
-    120,
-    150
+  const cyanLight = new THREE.PointLight(
+    0x00cfff,
+    35,
+    15
   );
 
-  cityGlow.position.set(0, 30, 25);
-  scene.add(cityGlow);
+  cyanLight.position.set(3, -2, 3);
+  scene.add(cyanLight);
 
-  // Actual desk lamp light
-  const deskLight = new THREE.PointLight(
-    0xffb84d,
-    0,
-    24,
-    2
+  const backLight = new THREE.PointLight(
+    0x315bff,
+    55,
+    20
   );
 
-  deskLight.position.set(-2.2, 39.2, 12);
-  deskLight.castShadow = true;
-  deskLight.shadow.mapSize.set(512, 512);
-
-  scene.add(deskLight);
+  backLight.position.set(0, 2, -4);
+  scene.add(backLight);
 
   // ------------------------------------
-  // 4. HELPER FUNCTIONS
+  // 3. NOVA ORB GROUP
   // ------------------------------------
 
-  function box(parent, x, y, z, w, h, d, material) {
-    const mesh = new THREE.Mesh(
-      new THREE.BoxGeometry(w, h, d),
-      material
-    );
+  const nova = new THREE.Group();
+  scene.add(nova);
 
-    mesh.position.set(x, y, z);
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
+  const orbGeometry = new THREE.IcosahedronGeometry(1.35, 5);
 
-    parent.add(mesh);
-    return mesh;
-  }
+  const orbMaterial = new THREE.MeshPhysicalMaterial({
+    color: 0x087bdb,
+    metalness: 0.55,
+    roughness: 0.19,
+    transmission: 0.08,
+    thickness: 1.2,
+    clearcoat: 1,
+    clearcoatRoughness: 0.12,
+    emissive: 0x063e8b,
+    emissiveIntensity: 0.65
+  });
 
-  function cylinder(parent, x, y, z, rt, rb, h, material) {
-    const mesh = new THREE.Mesh(
-      new THREE.CylinderGeometry(rt, rb, h, 16),
-      material
-    );
+  const orb = new THREE.Mesh(
+    orbGeometry,
+    orbMaterial
+  );
 
-    mesh.position.set(x, y, z);
-    mesh.castShadow = true;
+  nova.add(orb);
 
-    parent.add(mesh);
-    return mesh;
-  }
+  // Inner luminous core
+  const core = new THREE.Mesh(
+    new THREE.SphereGeometry(0.92, 48, 48),
+    new THREE.MeshBasicMaterial({
+      color: 0x087bff,
+      transparent: true,
+      opacity: 0.12
+    })
+  );
 
-  function sphere(parent, x, y, z, radius, material) {
-    const mesh = new THREE.Mesh(
-      new THREE.SphereGeometry(radius, 20, 16),
-      material
-    );
+  nova.add(core);
 
-    mesh.position.set(x, y, z);
-    mesh.castShadow = true;
+  // ------------------------------------
+  // 4. ORB ENERGY WIREFRAME
+  // ------------------------------------
 
-    parent.add(mesh);
-    return mesh;
-  }
+  const wireframe = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(1.43, 2),
+    new THREE.MeshBasicMaterial({
+      color: 0x58caff,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.16
+    })
+  );
 
-  function makeLine(parent, a, b, radius, material) {
-    const start = new THREE.Vector3(...a);
-    const end = new THREE.Vector3(...b);
-    const direction = new THREE.Vector3().subVectors(end, start);
+  nova.add(wireframe);
 
-    const mesh = new THREE.Mesh(
-      new THREE.CylinderGeometry(
-        radius,
-        radius,
-        direction.length(),
-        12
+  // ------------------------------------
+  // 5. ORBITAL ENERGY RINGS
+  // ------------------------------------
+
+  const rings = [];
+
+  const ringSettings = [
+    {
+      radius: 1.95,
+      tube: 0.018,
+      color: 0x21aaff,
+      rotation: [0.65, 0.15, 0.2],
+      speed: 0.22
+    },
+    {
+      radius: 2.18,
+      tube: 0.012,
+      color: 0x00d9ff,
+      rotation: [1.1, 0.4, -0.45],
+      speed: -0.16
+    },
+    {
+      radius: 2.42,
+      tube: 0.009,
+      color: 0x3985ff,
+      rotation: [0.2, 1.0, 0.7],
+      speed: 0.11
+    }
+  ];
+
+  ringSettings.forEach((settings) => {
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(
+        settings.radius,
+        settings.tube,
+        12,
+        220
       ),
-      material
+      new THREE.MeshBasicMaterial({
+        color: settings.color,
+        transparent: true,
+        opacity: 0.85
+      })
     );
 
-    mesh.position.copy(start).add(end).multiplyScalar(0.5);
-    mesh.quaternion.setFromUnitVectors(
-      new THREE.Vector3(0, 1, 0),
-      direction.normalize()
+    ring.rotation.set(...settings.rotation);
+    ring.userData.speed = settings.speed;
+
+    nova.add(ring);
+    rings.push(ring);
+  });
+
+  // ------------------------------------
+  // 6. ORBITING ENERGY POINTS
+  // ------------------------------------
+
+  const orbitPoints = new THREE.Group();
+  nova.add(orbitPoints);
+
+  const pointMaterial = new THREE.MeshBasicMaterial({
+    color: 0x9ceaff
+  });
+
+  for (let i = 0; i < 12; i++) {
+    const point = new THREE.Mesh(
+      new THREE.SphereGeometry(0.035, 12, 12),
+      pointMaterial
     );
 
-    mesh.castShadow = true;
-    parent.add(mesh);
+    point.userData.angle =
+      (i / 12) * Math.PI * 2;
 
-    return mesh;
+    point.userData.radius =
+      1.95 + (i % 3) * 0.16;
+
+    point.userData.speed =
+      0.25 + (i % 4) * 0.06;
+
+    orbitPoints.add(point);
   }
 
   // ------------------------------------
-  // 5. PROCEDURAL NIGHT SKY
+  // 7. BACKGROUND PARTICLES
   // ------------------------------------
 
-  const starGeometry = new THREE.BufferGeometry();
-  const starPositions = [];
-
-  for (let i = 0; i < 900; i++) {
-    starPositions.push(
-      (Math.random() - 0.5) * 400,
-      30 + Math.random() * 130,
-      -80 - Math.random() * 180
-    );
-  }
-
-  starGeometry.setAttribute(
-    'position',
-    new THREE.Float32BufferAttribute(starPositions, 3)
+  const particleCount = 900;
+  const particlePositions = new Float32Array(
+    particleCount * 3
   );
 
-  const stars = new THREE.Points(
-    starGeometry,
+  const particleSizes = new Float32Array(
+    particleCount
+  );
+
+  for (let i = 0; i < particleCount; i++) {
+    const index = i * 3;
+
+    particlePositions[index] =
+      (Math.random() - 0.5) * 24;
+
+    particlePositions[index + 1] =
+      (Math.random() - 0.5) * 15;
+
+    particlePositions[index + 2] =
+      -2 - Math.random() * 18;
+
+    particleSizes[i] =
+      0.025 + Math.random() * 0.035;
+  }
+
+  const particleGeometry = new THREE.BufferGeometry();
+
+  particleGeometry.setAttribute(
+    'position',
+    new THREE.BufferAttribute(particlePositions, 3)
+  );
+
+  particleGeometry.setAttribute(
+    'size',
+    new THREE.BufferAttribute(particleSizes, 1)
+  );
+
+  const particles = new THREE.Points(
+    particleGeometry,
     new THREE.PointsMaterial({
-      color: 0xc6e3ff,
-      size: 0.28,
+      color: 0x8bcfff,
+      size: 0.045,
+      transparent: true,
+      opacity: 0.75,
       sizeAttenuation: true
     })
   );
 
-  scene.add(stars);
+  scene.add(particles);
 
   // ------------------------------------
-  // 6. PROCEDURAL CITY
+  // 8. SOFT ORB GLOW
   // ------------------------------------
 
-  function makeCityBuilding(x, z, width, depth, height) {
-    const group = new THREE.Group();
-
-    group.position.set(x, 0, z);
-
-    box(
-      group,
-      0,
-      height / 2,
-      0,
-      width,
-      height,
-      depth,
-      materials.building
-    );
-
-    // Front glass windows
-    const windowMat = new THREE.MeshStandardMaterial({
-      color: 0x82b9ed,
-      emissive: 0x174d83,
-      emissiveIntensity: 0.85,
-      roughness: 0.25,
-      metalness: 0.35
-    });
-
-    const columns = Math.max(2, Math.floor(width / 2));
-    const floors = Math.max(2, Math.floor(height / 3));
-
-    for (let row = 0; row < floors; row++) {
-      for (let col = 0; col < columns; col++) {
-        if (Math.random() > 0.76) continue;
-
-        const window = new THREE.Mesh(
-          new THREE.BoxGeometry(0.85, 1.15, 0.06),
-          windowMat
-        );
-
-        window.position.set(
-          -width / 2 + 0.9 + col * 1.8,
-          1.8 + row * 2.8,
-          depth / 2 + 0.04
-        );
-
-        group.add(window);
-      }
-    }
-
-    scene.add(group);
-  }
-
-  for (let i = 0; i < 95; i++) {
-    const x = (Math.random() - 0.5) * 170;
-    const z = -20 - Math.random() * 115;
-
-    if (Math.abs(x) < 14 && z > -35) continue;
-
-    makeCityBuilding(
-      x,
-      z,
-      5 + Math.random() * 10,
-      5 + Math.random() * 9,
-      15 + Math.random() * 50
-    );
-  }
-
-  // ------------------------------------
-  // 7. AM DIGITAL STUDIO SKYSCRAPER
-  // ------------------------------------
-
-  const tower = new THREE.Group();
-
-  tower.position.set(0, 0, 0);
-  scene.add(tower);
-
-  box(
-    tower,
-    0,
-    34,
-    0,
-    19,
-    68,
-    15,
-    materials.darkGlass
-  );
-
-  // Vertical glass divisions
-  for (let x = -9; x <= 9; x += 3) {
-    box(
-      tower,
-      x,
-      34,
-      7.58,
-      0.12,
-      67,
-      0.15,
-      materials.metal
-    );
-  }
-
-  // Horizontal floor divisions
-  for (let y = 3; y < 68; y += 3) {
-    box(
-      tower,
-      0,
-      y,
-      7.6,
-      19,
-      0.09,
-      0.16,
-      materials.metal
-    );
-  }
-
-  // Tower crown
-  box(
-    tower,
-    0,
-    69,
-    0,
-    21,
-    1.5,
-    17,
-    materials.metal
-  );
-
-  // AM signage generated using CanvasTexture
-  const logoCanvas = document.createElement('canvas');
-  logoCanvas.width = 1024;
-  logoCanvas.height = 256;
-
-  const ctx = logoCanvas.getContext('2d');
-
-  ctx.fillStyle = '#06182d';
-  ctx.fillRect(0, 0, 1024, 256);
-
-  ctx.shadowColor = '#159aff';
-  ctx.shadowBlur = 32;
-
-  ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 110px Arial';
-  ctx.fillText('AM DIGITAL STUDIO', 35, 165);
-
-  const logoTexture = new THREE.CanvasTexture(logoCanvas);
-
-  const logo = new THREE.Mesh(
-    new THREE.PlaneGeometry(13, 3.25),
+  const glow = new THREE.Mesh(
+    new THREE.SphereGeometry(2.05, 48, 48),
     new THREE.MeshBasicMaterial({
-      map: logoTexture,
-      transparent: true
-    })
-  );
-
-  logo.position.set(0, 57, 7.72);
-  tower.add(logo);
-
-  // ------------------------------------
-  // 8. GLASS OFFICE ROOM
-  // ------------------------------------
-
-  const office = new THREE.Group();
-
-  office.position.set(0, 34, 0);
-  scene.add(office);
-
-  const glassWall = new THREE.MeshPhysicalMaterial({
-    color: 0x8dc9ef,
-    transparent: true,
-    opacity: 0.13,
-    metalness: 0.35,
-    roughness: 0.12,
-    side: THREE.DoubleSide
-  });
-
-  // Office floor
-  box(
-    office,
-    0,
-    0.1,
-    14,
-    16,
-    0.2,
-    17,
-    materials.wood
-  );
-
-  // Back wall
-  box(
-    office,
-    0,
-    4.8,
-    5.5,
-    16,
-    9.5,
-    0.3,
-    materials.darkGlass
-  );
-
-  // Side walls
-  box(
-    office,
-    -8,
-    4.8,
-    14,
-    0.25,
-    9.5,
-    17,
-    glassWall
-  );
-
-  box(
-    office,
-    8,
-    4.8,
-    14,
-    0.25,
-    9.5,
-    17,
-    glassWall
-  );
-
-  // Ceiling
-  box(
-    office,
-    0,
-    9.5,
-    14,
-    16,
-    0.2,
-    17,
-    materials.metal
-  );
-
-  // Glass frame
-  for (let x = -8; x <= 8; x += 4) {
-    cylinder(
-      office,
-      x,
-      4.8,
-      22.5,
-      0.08,
-      0.08,
-      9.5,
-      materials.metal
-    );
-  }
-
-  // ------------------------------------
-  // 9. PROFESSIONAL DESK
-  // ------------------------------------
-
-  const desk = new THREE.Group();
-
-  desk.position.set(0, 0, 0);
-  office.add(desk);
-
-  // Desk top
-  box(
-    desk,
-    0,
-    2.8,
-    14,
-    13,
-    0.35,
-    5.2,
-    materials.wood
-  );
-
-  // Metal desk legs
-  for (const x of [-5.5, 5.5]) {
-    for (const z of [12, 16]) {
-      box(
-        desk,
-        x,
-        1.35,
-        z,
-        0.22,
-        2.7,
-        0.22,
-        materials.metal
-      );
-    }
-  }
-
-  // Desk front
-  box(
-    desk,
-    0,
-    1.8,
-    16.35,
-    8,
-    1.5,
-    0.35,
-    materials.black
-  );
-
-  // ------------------------------------
-  // 10. LAPTOP
-  // ------------------------------------
-
-  const laptop = new THREE.Group();
-
-  laptop.position.set(-0.5, 3, 13.2);
-  office.add(laptop);
-
-  box(
-    laptop,
-    0,
-    0.12,
-    0,
-    3.3,
-    0.18,
-    2.1,
-    materials.metal
-  );
-
-  const screen = box(
-    laptop,
-    0,
-    1.15,
-    -0.85,
-    3.3,
-    2.1,
-    0.12,
-    materials.black
-  );
-
-  screen.rotation.x = -0.08;
-
-  const screenGlow = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.9, 1.7),
-    new THREE.MeshBasicMaterial({
-      color: 0x126cff
-    })
-  );
-
-  screenGlow.position.set(0, 1.16, -0.775);
-  screenGlow.rotation.x = -0.08;
-  laptop.add(screenGlow);
-
-  // ------------------------------------
-  // 11. PHONE
-  // ------------------------------------
-
-  const phone = new THREE.Group();
-
-  phone.position.set(4.1, 3.05, 13.5);
-  office.add(phone);
-
-  box(
-    phone,
-    0,
-    0.55,
-    0,
-    0.85,
-    1.5,
-    0.12,
-    materials.black
-  );
-
-  box(
-    phone,
-    0,
-    0.55,
-    0.07,
-    0.72,
-    1.3,
-    0.02,
-    materials.blue
-  );
-
-  // ------------------------------------
-  // 12. FLOWER VASE
-  // ------------------------------------
-
-  const vase = new THREE.Group();
-
-  vase.position.set(-5, 3, 13);
-  office.add(vase);
-
-  cylinder(
-    vase,
-    0,
-    0.55,
-    0,
-    0.36,
-    0.48,
-    1.1,
-    mat(0x9dc5d6, 0.15, 0.2)
-  );
-
-  for (let i = 0; i < 6; i++) {
-    const angle = i * Math.PI / 3;
-
-    const fx = Math.cos(angle) * 0.4;
-    const fz = Math.sin(angle) * 0.4;
-
-    makeLine(
-      vase,
-      [0, 1, 0],
-      [fx, 2.7, fz],
-      0.025,
-      mat(0x357d48)
-    );
-
-    sphere(
-      vase,
-      fx,
-      2.75,
-      fz,
-      0.22,
-      mat(0xf4eee0)
-    );
-  }
-
-  // ------------------------------------
-  // 13. PROFESSIONAL OFFICE CHAIR
-  // ------------------------------------
-
-  const chair = new THREE.Group();
-
-  chair.position.set(0, 0, 19);
-  office.add(chair);
-
-  box(
-    chair,
-    0,
-    2,
-    0,
-    2.5,
-    0.4,
-    2.2,
-    materials.black
-  );
-
-  box(
-    chair,
-    0,
-    4,
-    -0.8,
-    2.5,
-    3.7,
-    0.45,
-    materials.black
-  );
-
-  cylinder(
-    chair,
-    0,
-    0.9,
-    0,
-    0.13,
-    0.13,
-    1.8,
-    materials.metal
-  );
-
-  // ------------------------------------
-  // 14. MODERN DESK LAMP
-  // ------------------------------------
-
-  const lamp = new THREE.Group();
-
-  lamp.position.set(-4.4, 2.98, 14);
-  office.add(lamp);
-
-  // Base
-  cylinder(
-    lamp,
-    0,
-    0.16,
-    0,
-    0.95,
-    0.95,
-    0.25,
-    materials.black
-  );
-
-  // Articulated arm
-  makeLine(
-    lamp,
-    [0, 0.3, 0],
-    [0.5, 3.7, 0],
-    0.12,
-    materials.metal
-  );
-
-  sphere(
-    lamp,
-    0.5,
-    3.7,
-    0,
-    0.2,
-    materials.gold
-  );
-
-  makeLine(
-    lamp,
-    [0.5, 3.7, 0],
-    [2.3, 4.4, 0],
-    0.11,
-    materials.metal
-  );
-
-  // Lamp head
-  const shade = new THREE.Mesh(
-    new THREE.LatheGeometry([
-      new THREE.Vector2(0.1, 0),
-      new THREE.Vector2(0.45, 0.1),
-      new THREE.Vector2(0.85, 0.5),
-      new THREE.Vector2(0.9, 0.75),
-      new THREE.Vector2(0.75, 0.9)
-    ], 32),
-    materials.black
-  );
-
-  shade.position.set(2.3, 4.4, 0);
-  shade.rotation.z = Math.PI;
-  shade.castShadow = true;
-
-  lamp.add(shade);
-
-  // Warm bulb
-  const bulb = sphere(
-    lamp,
-    2.3,
-    3.65,
-    0,
-    0.25,
-    materials.warm
-  );
-
-  // Lamp chain
-  const chain = new THREE.Group();
-
-  chain.position.set(2.3, 3.65, 0);
-  lamp.add(chain);
-
-  const chainBeads = [];
-
-  for (let i = 0; i < 17; i++) {
-    const bead = sphere(
-      chain,
-      0,
-      -0.13 * i,
-      0,
-      0.065,
-      materials.gold
-    );
-
-    chainBeads.push(bead);
-  }
-
-  const pullHandle = sphere(
-    chain,
-    0,
-    -2.25,
-    0,
-    0.17,
-    materials.gold
-  );
-
-  // Invisible 3D hit area
-  const hitArea = new THREE.Mesh(
-    new THREE.SphereGeometry(0.5, 12, 12),
-    new THREE.MeshBasicMaterial({
+      color: 0x087bff,
       transparent: true,
-      opacity: 0,
+      opacity: 0.055,
+      side: THREE.BackSide,
       depthWrite: false
     })
   );
 
-  hitArea.position.copy(pullHandle.position);
-  chain.add(hitArea);
+  nova.add(glow);
 
   // ------------------------------------
-  // 15. CHAIN INTERACTION
+  // 9. POINTER PARALLAX
   // ------------------------------------
 
-  const raycaster = new THREE.Raycaster();
-  const pointer = new THREE.Vector2();
+  const pointer = {
+    x: 0,
+    y: 0,
+    targetX: 0,
+    targetY: 0
+  };
 
-  let dragging = false;
-  let pointerStartY = 0;
-  let chainPull = 0;
-  let lightOn = false;
+  window.addEventListener('pointermove', (event) => {
+    pointer.targetX =
+      (event.clientX / window.innerWidth - 0.5) * 2;
+
+    pointer.targetY =
+      (event.clientY / window.innerHeight - 0.5) * 2;
+  }, { passive: true });
+
+  // ------------------------------------
+  // 10. OPEN AUTH WINDOW
+  // ------------------------------------
+
   let panelOpen = false;
 
-  function updatePointer(event) {
-    const rect = canvas.getBoundingClientRect();
+  function openAuthWindow() {
+    if (panelOpen) return;
 
-    pointer.x =
-      ((event.clientX - rect.left) / rect.width) * 2 - 1;
-
-    pointer.y =
-      -((event.clientY - rect.top) / rect.height) * 2 + 1;
-  }
-
-  function activateLamp() {
-    if (lightOn) return;
-
-    lightOn = true;
     panelOpen = true;
-
-    deskLight.intensity = 110;
-    deskLight.distance = 25;
-
-    materials.warm.emissiveIntensity = 4;
 
     stage.classList.add('lamp-on');
 
@@ -855,91 +339,33 @@ import * as THREE from
     if (pullHint) {
       pullHint.style.opacity = '0';
     }
+
+    if (status) {
+      status.textContent = 'WORKSPACE ACCESS READY';
+    }
+
+    window.setTimeout(() => {
+      const firstInput = panel.querySelector(
+        'input:not([type="hidden"])'
+      );
+
+      firstInput?.focus({ preventScroll: true });
+    }, 450);
   }
 
-  canvas.addEventListener('pointerdown', (event) => {
-    if (lightOn) return;
-
-    updatePointer(event);
-    raycaster.setFromCamera(pointer, camera);
-
-    const hits = raycaster.intersectObject(hitArea, false);
-
-    if (!hits.length) return;
-
-    dragging = true;
-    pointerStartY = event.clientY;
-
-    canvas.setPointerCapture(event.pointerId);
-    event.preventDefault();
-  });
-
-  canvas.addEventListener('pointermove', (event) => {
-    if (!dragging) {
-      updatePointer(event);
-      raycaster.setFromCamera(pointer, camera);
-
-      const hits = raycaster.intersectObject(hitArea, false);
-
-      canvas.style.cursor = hits.length ? 'grab' : 'default';
-      return;
-    }
-
-    const delta = Math.max(
-      0,
-      Math.min(100, event.clientY - pointerStartY)
-    );
-
-    chainPull = delta / 75;
-
-    // Stretch actual 3D chain
-    chainBeads.forEach((bead, index) => {
-      bead.position.y =
-        -index * 0.13 - chainPull * (index / 16);
-    });
-
-    pullHandle.position.y =
-      -2.25 - chainPull;
-
-    hitArea.position.copy(pullHandle.position);
-
-    if (delta > 65) {
-      activateLamp();
-      dragging = false;
-    }
-  });
-
-  function releaseChain() {
-    dragging = false;
-
-    if (!lightOn) {
-      chainPull = 0;
-
-      chainBeads.forEach((bead, index) => {
-        bead.position.y = -index * 0.13;
-      });
-
-      pullHandle.position.y = -2.25;
-      hitArea.position.copy(pullHandle.position);
-    }
-  }
-
-  canvas.addEventListener('pointerup', releaseChain);
-  canvas.addEventListener('pointercancel', releaseChain);
-  canvas.addEventListener('lostpointercapture', releaseChain);
+  trigger.addEventListener(
+    'click',
+    openAuthWindow
+  );
 
   // ------------------------------------
-  // 16. CLOSE AUTH WINDOW
+  // 11. CLOSE AUTH WINDOW
   // ------------------------------------
 
   function closeAuthWindow() {
     if (!panelOpen) return;
 
     panelOpen = false;
-    lightOn = false;
-
-    deskLight.intensity = 0;
-    materials.warm.emissiveIntensity = 2.2;
 
     stage.classList.remove('lamp-on');
 
@@ -949,17 +375,17 @@ import * as THREE from
       pullHint.style.opacity = '';
     }
 
-    chainPull = 0;
+    if (status) {
+      status.textContent = 'NOVA EXPERIENCE';
+    }
 
-    chainBeads.forEach((bead, index) => {
-      bead.position.y = -index * 0.13;
-    });
-
-    pullHandle.position.y = -2.25;
-    hitArea.position.copy(pullHandle.position);
+    trigger.focus({ preventScroll: true });
   }
 
-  closeButton?.addEventListener('click', closeAuthWindow);
+  closeButton?.addEventListener(
+    'click',
+    closeAuthWindow
+  );
 
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
@@ -968,78 +394,7 @@ import * as THREE from
   });
 
   // ------------------------------------
-  // 17. CINEMATIC CAMERA
-  // ------------------------------------
-
-  const cameraPoints = [
-    {
-      time: 0,
-      position: new THREE.Vector3(0, 21, 125),
-      target: new THREE.Vector3(0, 30, 0)
-    },
-    {
-      time: 4,
-      position: new THREE.Vector3(0, 42, 49),
-      target: new THREE.Vector3(0, 39, 0)
-    },
-    {
-      time: 8,
-      position: new THREE.Vector3(0, 39, 28),
-      target: new THREE.Vector3(0, 37, 12)
-    }
-  ];
-
-  function smooth(t) {
-    return t * t * (3 - 2 * t);
-  }
-
-  function updateCamera(time) {
-    const first = cameraPoints[0];
-    const middle = cameraPoints[1];
-    const last = cameraPoints[2];
-
-    if (time < 4) {
-      const t = smooth(time / 4);
-
-      camera.position.lerpVectors(
-        first.position,
-        middle.position,
-        t
-      );
-
-      camera.lookAt(
-        new THREE.Vector3().lerpVectors(
-          first.target,
-          middle.target,
-          t
-        )
-      );
-
-    } else if (time < 8) {
-      const t = smooth((time - 4) / 4);
-
-      camera.position.lerpVectors(
-        middle.position,
-        last.position,
-        t
-      );
-
-      camera.lookAt(
-        new THREE.Vector3().lerpVectors(
-          middle.target,
-          last.target,
-          t
-        )
-      );
-
-    } else {
-      camera.position.copy(last.position);
-      camera.lookAt(last.target);
-    }
-  }
-
-  // ------------------------------------
-  // 18. RESPONSIVE RESIZE
+  // 12. RESPONSIVE RESIZE
   // ------------------------------------
 
   function resize() {
@@ -1048,7 +403,13 @@ import * as THREE from
 
     camera.aspect = width / height;
 
-    camera.fov = width < 650 ? 58 : 48;
+    if (width < 650) {
+      camera.position.z = 10.5;
+      nova.scale.setScalar(0.78);
+    } else {
+      camera.position.z = 9;
+      nova.scale.setScalar(1);
+    }
 
     camera.updateProjectionMatrix();
 
@@ -1060,36 +421,89 @@ import * as THREE from
   }
 
   window.addEventListener('resize', resize);
+  resize();
 
   // ------------------------------------
-  // 19. ANIMATION LOOP
+  // 13. ANIMATION LOOP
   // ------------------------------------
 
   const clock = new THREE.Clock();
 
-  let elapsed = 0;
+  const reducedMotion = window.matchMedia(
+    '(prefers-reduced-motion: reduce)'
+  ).matches;
 
   function animate() {
     const delta = Math.min(clock.getDelta(), 0.05);
+    const elapsed = clock.elapsedTime;
 
-    elapsed += delta;
+    if (!reducedMotion) {
+      // Orb floating movement
+      nova.position.y =
+        Math.sin(elapsed * 0.7) * 0.09;
 
-    updateCamera(Math.min(elapsed, 8));
+      // Orb rotation
+      orb.rotation.y += delta * 0.12;
+      orb.rotation.x += delta * 0.045;
 
-    // Subtle animated city lighting
-    cityGlow.intensity =
-      110 + Math.sin(elapsed * 0.7) * 8;
+      core.rotation.y -= delta * 0.08;
+
+      wireframe.rotation.y -= delta * 0.07;
+      wireframe.rotation.x += delta * 0.035;
+
+      // Orbital rings
+      rings.forEach((ring) => {
+        ring.rotation.z +=
+          delta * ring.userData.speed;
+      });
+
+      // Orbiting points
+      orbitPoints.children.forEach((point) => {
+        const angle =
+          point.userData.angle +
+          elapsed * point.userData.speed;
+
+        const radius = point.userData.radius;
+
+        point.position.set(
+          Math.cos(angle) * radius,
+          Math.sin(angle * 1.3) * 0.25,
+          Math.sin(angle) * radius
+        );
+      });
+
+      // Particle movement
+      particles.rotation.y = elapsed * 0.008;
+      particles.rotation.x =
+        Math.sin(elapsed * 0.1) * 0.025;
+
+      // Pointer smoothing
+      pointer.x +=
+        (pointer.targetX - pointer.x) * 0.025;
+
+      pointer.y +=
+        (pointer.targetY - pointer.y) * 0.025;
+
+      nova.rotation.y = pointer.x * 0.12;
+      nova.rotation.x = -pointer.y * 0.08;
+
+      // Gentle light pulse
+      keyLight.intensity =
+        42 + Math.sin(elapsed * 1.2) * 5;
+
+      cyanLight.intensity =
+        32 + Math.sin(elapsed * 0.9 + 1) * 5;
+
+      glow.material.opacity =
+        0.045 + (Math.sin(elapsed * 1.1) + 1) * 0.012;
+    }
 
     renderer.render(scene, camera);
   }
 
   renderer.setAnimationLoop(animate);
 
-  // Initial state
-  updateCamera(0);
-
   console.info(
-    'AM Digital Studio 3D environment initialized.'
+    'AM Digital Studio Nova 3D experience initialized.'
   );
-
 })();
